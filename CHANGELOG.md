@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0] - 2026-12-29
+
+### Added
+- Day 002: Smart Student Group Maker, a standalone tool in English and Korean.
+- Balanced random groups by number of groups or students per group, with keep-together and keep-apart rules.
+- Messages that explain conflicting or impossible rules.
+- Shuffle again, copy, CSV download, print/PDF layout, sample class, and reset.
+
+### Changed
+- The project hub lists Day 002, opens in English by default, and remembers the language choice.
+- Planned topics: the group maker moved from Day 014 to Day 002, and the lesson objectives cards moved from Day 002 to Day 014.
+- README: added Day 002 and removed links to files that are not in this repository.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

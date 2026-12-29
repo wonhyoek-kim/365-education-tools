@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Make balanced random student groups, with keep-together and keep-apart rules. Free, no sign-up, and student names stay in your browser.">
+<meta name="theme-color" content="#f5f6f2">
+<title>Smart Student Group Maker · Day 002</title>
+<style>
+:root{--ink:#202820;--muted:#5d6a61;--paper:#f5f6f2;--card:#fff;--line:#dce2da;--green:#235f46;--lime:#d8ed8c;--red:#a83f36;--shadow:0 14px 38px #23352a10}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:lang(ko){word-break:keep-all}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #86a88e;outline-offset:2px}
+.wrap{max-width:1420px;margin:auto;padding:0 26px}
+.top{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.brand{font-size:13px;font-weight:850;letter-spacing:.06em}
+.brand a{color:var(--green);text-decoration:none}
+.btn{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:10px;font-weight:750}
+.btn:hover:not(:disabled){border-color:#9eafa2}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{color:var(--red)}
+.btn.big{width:100%;padding:14px;font-size:17px}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.intro{padding:34px 0 25px}
+.kicker{font-size:11px;letter-spacing:.13em;color:var(--green);font-weight:900}
+.titleline{display:flex;justify-content:space-between;gap:20px;align-items:end}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.05em;margin:9px 0 7px}
+.subtitle{color:var(--muted);margin:0}
+.summary{display:flex;gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 15px;min-width:115px}
+.stat span{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.stat strong{font-size:22px;letter-spacing:-.04em}
+.layout{display:grid;grid-template-columns:minmax(330px,440px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel h2{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+textarea,.field{width:100%;border:1px solid var(--line);border-radius:10px;background:#f7f8f5;padding:10px 12px;font-size:16px}
+textarea{min-height:190px;resize:vertical;line-height:1.5}
+textarea:focus,.field:focus{background:#fff;border-color:#86a88e}
+.warn{background:#fbf3dc;border-radius:10px;padding:9px 12px;font-size:13px;margin:10px 0 0;overflow-wrap:anywhere}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.modes label{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:700;display:flex;gap:8px;align-items:center;cursor:pointer}
+.modes label:has(input:checked){border-color:var(--green);background:#edf3ea}
+.modes input{accent-color:var(--green)}
+.row{display:grid;grid-template-columns:1fr 104px;gap:10px;align-items:center;margin-bottom:10px;font-weight:700}
+.stack{display:block;font-weight:700;margin-bottom:10px}
+.stack select{margin-top:5px;font-weight:400}
+.preview{background:#e9eee6;border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;max-height:300px;overflow:auto;padding:3px;margin-bottom:11px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font-size:14px;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.chip[aria-pressed=true]{background:var(--lime);border-color:#8fa63d;font-weight:750}
+.rules{list-style:none;padding:0;margin:12px 0 0}
+.rules li{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:9px 0}
+.rules div{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:800;margin-right:5px;background:#dcebdd;color:#1d4d39}
+.badge.apart{background:#f8e0d6;color:#7c3324}
+.rules s{color:var(--muted)}
+.rules small{display:block;color:var(--red)}
+.remove{border:0;background:transparent;color:#66736a;font-size:20px;line-height:1;padding:7px 10px}
+.remove:hover{color:var(--red)}
+.error{border:1px solid #e3b5ae;background:#fcf0ee;color:#7d2b23;border-radius:14px;padding:14px 16px;margin-bottom:16px;overflow-wrap:anywhere}
+.error strong{display:block}
+.error p{margin:5px 0 0}
+.resulthead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.resulthead h2{font-size:22px;margin:0;letter-spacing:-.03em}
+.printdate{display:none}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:13px}
+.group{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.group h3{margin:0;background:var(--green);color:#fff;font-size:16px;padding:10px 14px;display:flex;justify-content:space-between}
+.group h3 span{font-weight:600;font-size:13px}
+.group ul{list-style:none;margin:0;padding:7px 14px 11px}
+.group li{padding:6px 0;border-bottom:1px solid #edf0ec;overflow-wrap:anywhere;font-size:16px}
+.group li:last-child{border:0}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:60px 24px;text-align:center;color:var(--muted)}
+.footnote{margin:10px 0 40px;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#203d2d;color:#fff;border-radius:9px;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:5}
+.toast.show{opacity:1}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.wrap{padding:0 15px}.titleline{align-items:start;flex-direction:column}.summary{width:100%}.stat{flex:1}.empty{padding:34px 18px}.result .actions .btn{flex:1 1 40%}}
+@media(max-width:480px){.groups{grid-template-columns:1fr 1fr;gap:9px}.group h3{padding:9px 11px}.group ul{padding:5px 11px 9px}.brand .long{display:none}}
+@media print{
+@page{margin:12mm}
+body{background:#fff}
+.wrap{max-width:none;padding:0}
+.top,.intro,.setup,.error,.stale,.actions,.footnote,.toast,.empty{display:none!important}
+.layout{display:block}
+.printdate{display:block;font-size:12px}
+.groups{grid-template-columns:repeat(3,1fr);gap:10px}
+.group{box-shadow:none;border-color:#888;break-inside:avoid}
+.group h3{background:#fff;color:#000;border-bottom:2px solid #000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><a href="../../index.html">← 365 · EDUCATION INNOVATION</a> <span class="long">/ DAY 002</span></div>
+  <button class="btn" id="toggleLang" type="button">한국어</button>
+</header>
+<main>
+  <section class="intro">
+    <div class="kicker" data-t="kicker"></div>
+    <div class="titleline">
+      <div><h1 data-t="title">Smart Student Group Maker</h1><p class="subtitle" data-t="subtitle"></p></div>
+      <div class="summary">
+        <div class="stat"><span data-t="students"></span><strong id="count">0</strong></div>
+        <div class="stat"><span data-t="groups"></span><strong id="groupCount">–</strong></div>
+      </div>
+    </div>
+  </section>
+  <div class="layout">
+    <div class="setup">
+      <section class="panel">
+        <h2><label for="names" data-t="step1"></label></h2>
+        <p class="hint" id="namesHint" data-t="namesHint"></p>
+        <textarea id="names" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="namesHint"></textarea>
+        <p class="warn" id="dupes" role="status" hidden></p>
+        <div class="actions" style="margin-top:10px">
+          <button class="btn" id="sample" type="button" data-t="sample"></button>
+          <button class="btn danger" id="reset" type="button" data-t="reset"></button>
+        </div>
+      </section>
+      <section class="panel">
+        <h2 data-t="step2"></h2>
+        <div class="modes" role="radiogroup" data-aria="step2">
+          <label><input type="radio" name="mode" value="count" checked><span data-t="byCount"></span></label>
+          <label><input type="radio" name="mode" value="size"><span data-t="bySize"></span></label>
+        </div>
+        <div class="row" id="countRow"><label for="groupsInput" data-t="howMany"></label><input class="field" id="groupsInput" type="number" inputmode="numeric" min="2" step="1" value="6"></div>
+        <div class="row" id="sizeRow" hidden><label for="sizeInput" data-t="howBig"></label><input class="field" id="sizeInput" type="number" inputmode="numeric" min="2" step="1" value="4"></div>
+        <label class="stack" id="leftRow" hidden><span data-t="leftover"></span>
+          <select class="field" id="leftover"><option value="smaller"></option><option value="larger"></option></select>
+        </label>
+        <p class="preview" id="preview" role="status"></p>
+      </section>
+      <section class="panel">
+        <h2 data-t="step3"></h2>
+        <p class="hint" data-t="rulesHint"></p>
+        <div class="chips" id="chips" role="group" data-aria="chooseStudents"></div>
+        <div class="actions">
+          <button class="btn" id="addTogether" type="button" data-t="together"></button>
+          <button class="btn" id="addApart" type="button" data-t="apart"></button>
+        </div>
+        <ul class="rules" id="rules"></ul>
+      </section>
+      <button class="btn primary big" id="make" type="button" data-t="make"></button>
+    </div>
+    <section class="result" id="result" tabindex="-1" style="outline:0">
+      <div class="error" id="error" role="alert" hidden></div>
+      <div id="output" hidden>
+        <div class="resulthead">
+          <div><h2 data-t="resultTitle"></h2><div class="printdate" id="printDate"></div></div>
+          <div class="actions">
+            <button class="btn primary" id="again" type="button" data-t="again"></button>
+            <button class="btn" id="copy" type="button" data-t="copy"></button>
+            <button class="btn" id="csv" type="button" data-t="csv"></button>
+            <button class="btn" id="print" type="button" data-t="print"></button>
+          </div>
+        </div>
+        <p class="warn stale" id="stale" role="status" style="margin:0 0 12px" hidden data-t="stale"></p>
+        <div class="groups" id="groups"></div>
+      </div>
+      <div class="empty" id="empty" data-t="empty"></div>
+    </section>
+  </div>
+  <p class="footnote" data-t="privacy"></p>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const MAX_STUDENTS = 200;
+const LANG_KEY = 'edu365-lang';
+
+const tr = {
+  en: {
+    kicker: 'CLASSROOM MANAGEMENT · DAY 002', title: 'Smart Student Group Maker', docTitle: 'Smart Student Group Maker · Day 002',
+    subtitle: 'Make balanced random groups that follow your rules.',
+    students: 'Students', groups: 'Groups',
+    step1: '1. Add students', namesHint: 'Type or paste one name per line, or a single line separated by commas. First names, initials, or numbers are enough.',
+    placeholder: 'Ava\nBen\nCarlos', sample: 'Load sample class', reset: 'Reset',
+    step2: '2. Choose group size', byCount: 'Number of groups', bySize: 'Students per group',
+    howMany: 'How many groups?', howBig: 'How many students in each group?',
+    leftover: 'If the class doesn’t divide evenly', smaller: 'Make some groups smaller', larger: 'Make some groups larger',
+    step3: '3. Set rules (optional)', rulesHint: 'Select two or more students, then choose a rule.',
+    noStudents: 'Add students first.', chooseStudents: 'Select students for a rule',
+    together: 'Keep together', apart: 'Keep apart', ignored: 'Not on the list, so ignored: {names}', remove: 'Remove rule',
+    make: 'Make groups', again: 'Shuffle again', copy: 'Copy', csv: 'Download CSV', print: 'Print / Save as PDF',
+    resultTitle: 'Student groups', empty: 'Your groups will appear here.',
+    stale: 'You changed the list, group size, or rules. Shuffle again to update these groups.',
+    privacy: 'Student names stay in this browser tab. They are not uploaded or saved, and they are cleared when you close or reload the page. Only your language choice is remembered.',
+    group: 'Group {n}', preview: '{s} students in {g} groups: {parts}', part1: '1 group of {size}', part: '{n} groups of {size}',
+    dupes: 'These names appear more than once, so they were numbered: {names}. If a student was entered twice, delete the extra line.',
+    needTwo: 'Add at least 2 students.', tooMany: 'This tool supports up to {max} students. Your list has {n}.',
+    badCount: 'Enter a whole number of groups from 2 to {n}.', badSize: 'Enter a whole number of students per group, 2 or more.',
+    oneGroup: 'These settings put everyone in one group. Choose a smaller group size, or make some groups smaller.',
+    errTitle: 'These groups can’t be made yet',
+    both: 'Your rules keep {a} and {b} apart, but also place them together. Linked by keep-together rules: {names}.',
+    bothFix: 'Remove one of these rules.',
+    big: '{n} students must stay together ({names}), but the largest group has {max} places.',
+    bigFix: 'Use larger groups or remove a keep-together rule.',
+    few: '{n} students must be kept apart ({names}), but there are only {g} groups.',
+    fewFix: 'Make more groups or remove a student from the rule.',
+    impossible: 'No arrangement can follow all of your rules with these group sizes.',
+    unknown: 'No arrangement was found in the time allowed. One may still exist.',
+    generalFix: 'Remove a rule or change the number of groups.',
+    unknownFix: 'Try again, remove a rule, or change the number of groups.',
+    made: 'Groups ready.', same: 'The same groups came up again. There may be few other options.',
+    copied: 'Groups copied.', copyFail: 'Copying was blocked. Download the CSV instead.', saved: 'CSV download started.',
+    ruleExists: 'You already added this rule.', loaded: 'Sample class loaded. All names are fictional.', cleared: 'Everything was cleared.',
+    askSample: 'Replace your current list and rules with the sample class?', askReset: 'Clear all students, rules, and groups?',
+    csvGroup: 'Group', csvStudent: 'Student', file: 'student-groups'
+  },
+  ko: {
+    kicker: '학급 운영 · DAY 002', title: '스마트 학생 모둠 편성 도구', docTitle: '스마트 학생 모둠 편성 도구 · Day 002',
+    subtitle: '조건을 지키면서 인원이 고른 모둠을 무작위로 편성하세요.',
+    students: '학생', groups: '모둠',
+    step1: '1. 학생 명단 입력', namesHint: '한 줄에 한 명씩 입력하거나 붙여넣으세요. 한 줄에 쉼표로 구분해도 됩니다. 이름 일부나 번호만 써도 충분합니다.',
+    placeholder: '가온\n나래\n다온', sample: '예시 명단 불러오기', reset: '초기화',
+    step2: '2. 모둠 크기 정하기', byCount: '모둠 수', bySize: '모둠별 인원',
+    howMany: '몇 모둠으로 나눌까요?', howBig: '한 모둠에 몇 명씩 둘까요?',
+    leftover: '인원이 나누어떨어지지 않으면', smaller: '일부 모둠의 인원을 줄이기', larger: '일부 모둠의 인원을 늘리기',
+    step3: '3. 배치 조건 (선택)', rulesHint: '학생을 두 명 이상 선택한 뒤 조건을 고르세요.',
+    noStudents: '학생 명단을 먼저 입력하세요.', chooseStudents: '조건을 적용할 학생 선택',
+    together: '같은 모둠으로', apart: '다른 모둠으로', ignored: '명단에 없어 적용하지 않음: {names}', remove: '조건 삭제',
+    make: '모둠 편성하기', again: '다시 편성', copy: '결과 복사', csv: 'CSV 다운로드', print: '인쇄 / PDF 저장',
+    resultTitle: '모둠 편성 결과', empty: '편성한 모둠이 여기에 표시됩니다.',
+    stale: '명단, 모둠 크기 또는 조건이 바뀌었습니다. 다시 편성하면 결과에 반영됩니다.',
+    privacy: '학생 이름은 이 브라우저 탭에서만 처리됩니다. 외부로 전송하거나 저장하지 않으며, 페이지를 닫거나 새로 고치면 지워집니다. 언어 설정만 저장됩니다.',
+    group: '{n}모둠', preview: '학생 {s}명, {g}개 모둠: {parts}', part1: '{size}명 1모둠', part: '{size}명 {n}모둠',
+    dupes: '같은 이름이 있어 번호를 붙였습니다: {names}. 한 학생을 두 번 입력했다면 한 줄을 지우세요.',
+    needTwo: '학생을 2명 이상 입력하세요.', tooMany: '최대 {max}명까지 편성할 수 있습니다. 현재 명단은 {n}명입니다.',
+    badCount: '모둠 수를 2부터 {n}까지의 정수로 입력하세요.', badSize: '모둠별 인원을 2 이상의 정수로 입력하세요.',
+    oneGroup: '이 설정으로는 모두 한 모둠이 됩니다. 모둠별 인원을 줄이거나 ‘일부 모둠의 인원을 줄이기’를 선택하세요.',
+    errTitle: '이 조건으로는 편성할 수 없습니다',
+    both: '{a}, {b} 학생에게 다른 모둠 조건과 같은 모둠 조건이 함께 걸려 있습니다. 같은 모둠으로 연결된 학생: {names}.',
+    bothFix: '두 조건 중 하나를 삭제하세요.',
+    big: '같은 모둠이어야 하는 학생이 {n}명({names})인데, 가장 큰 모둠의 정원은 {max}명입니다.',
+    bigFix: '모둠 인원을 늘리거나 같은 모둠 조건을 삭제하세요.',
+    few: '서로 다른 모둠이어야 하는 학생이 {n}명({names})인데, 모둠은 {g}개뿐입니다.',
+    fewFix: '모둠 수를 늘리거나 조건에서 학생을 줄이세요.',
+    impossible: '현재 모둠 크기로는 모든 조건을 만족하는 편성이 없습니다.',
+    unknown: '제한 시간 안에 조건에 맞는 편성을 찾지 못했습니다. 가능한 편성이 있을 수도 있습니다.',
+    generalFix: '조건을 삭제하거나 모둠 수를 바꿔 보세요.',
+    unknownFix: '다시 시도하거나, 조건을 삭제하거나, 모둠 수를 바꿔 보세요.',
+    made: '모둠을 편성했습니다.', same: '같은 결과가 다시 나왔습니다. 가능한 편성이 많지 않을 수 있습니다.',
+    copied: '결과를 복사했습니다.', copyFail: '복사가 차단되었습니다. CSV로 저장해 주세요.', saved: 'CSV 다운로드를 시작했습니다.',
+    ruleExists: '이미 추가한 조건입니다.', loaded: '예시 명단을 불러왔습니다. 모두 가상의 이름입니다.', cleared: '모두 지웠습니다.',
+    askSample: '현재 명단과 조건을 예시로 바꿀까요?', askReset: '학생 명단, 조건, 편성 결과를 모두 지울까요?',
+    csvGroup: '모둠', csvStudent: '학생', file: '모둠편성'
+  }
+};
+
+// Fictional names only.
+const samples = {
+  en: ['Ava','Ben','Carlos','Diya','Ethan','Fatima','Grace','Hugo','Isla','Jamal','Kenji','Lucia','Mateo','Nora','Omar','Priya','Quinn','Rosa','Sam','Tara','Uma','Victor','Wendy','Yusuf'],
+  ko: ['가온','나래','다온','라온','마루','보람','새봄','아름','여울','이든','지우','초롱','하늘','한별','해솔','다솜','누리','미르','벼리','슬기','아라','은솔','조은','푸름']
+};
+
+let lang = 'en', rules = [], picked = new Set(), result = null, stale = false, error = null;
+const $ = s => document.querySelector(s);
+const t = (key, p = {}) => tr[lang][key].replace(/\{(\w+)\}/g, (_, k) => p[k]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Roster ---------- */
+function cleanName(s) {
+  return s.replace(/\s+/g, ' ').trim().replace(/^\d+\s*[.)]\s*(?=\S)|^\d+\s+(?=\D)/, '');
+}
+function parseNames(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  let names;
+  if (lines.length === 1) names = lines[0].split(/[,;\t，、]/);
+  else names = lines.map(l => {
+    // Spreadsheet rows: drop number-only columns, keep first and last name columns.
+    const cells = l.split('\t').map(c => c.trim()).filter(Boolean);
+    const text = cells.filter(c => !/^\d+$/.test(c));
+    return (text.length ? text : cells).join(' ').replace(/[,;]\s*$/, '');
+  });
+  names = names.map(cleanName).filter(Boolean);
+  const originals = new Set(names), used = new Set(), numbered = [];
+  const list = names.map(name => {
+    let label = name;
+    if (used.has(name)) {
+      let n = 2;
+      do label = `${name} (${n++})`; while (used.has(label) || originals.has(label));
+      numbered.push(label);
+    }
+    used.add(label);
+    return label;
+  });
+  return {list, numbered};
+}
+
+/* ---------- Group sizes ---------- */
+function planSizes(n, opt) {
+  if (n < 2) return {error: {key: 'needTwo'}};
+  if (n > MAX_STUDENTS) return {error: {key: 'tooMany', p: {n, max: MAX_STUDENTS}}};
+  let g;
+  if (opt.mode === 'count') {
+    g = opt.count;
+    if (!Number.isInteger(g) || g < 2 || g > n) return {error: {key: 'badCount', p: {n}}};
+  } else {
+    if (!Number.isInteger(opt.size) || opt.size < 2) return {error: {key: 'badSize'}};
+    g = opt.leftover === 'larger' ? Math.floor(n / opt.size) : Math.ceil(n / opt.size);
+    if (g < 2) return {error: {key: 'oneGroup'}};
+  }
+  const base = Math.floor(n / g), extra = n % g;
+  return {sizes: Array.from({length: g}, (_, i) => base + (i < extra ? 1 : 0))};
+}
+
+/* ---------- Grouping ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function makeGroups(students, sizes, ruleList) {
+  const index = new Map(students.map((s, i) => [s, i]));
+  const active = ruleList.map(r => ({type: r.type, ids: r.names.filter(n => index.has(n)).map(n => index.get(n))})).filter(r => r.ids.length > 1);
+  const label = ids => ids.map(i => students[i]).join(', ');
+
+  // Merge students linked by keep-together rules into units.
+  const parent = students.map((_, i) => i);
+  const find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
+  active.filter(r => r.type === 'together').forEach(r => r.ids.forEach(i => { parent[find(i)] = find(r.ids[0]); }));
+  const units = new Map();
+  students.forEach((_, i) => {
+    const root = find(i);
+    if (!units.has(root)) units.set(root, {ids: [], foes: new Set()});
+    units.get(root).ids.push(i);
+  });
+
+  const max = Math.max(...sizes);
+  for (const r of active.filter(r => r.type === 'apart')) {
+    for (let a = 0; a < r.ids.length; a++) for (let b = a + 1; b < r.ids.length; b++) {
+      const ua = units.get(find(r.ids[a])), ub = units.get(find(r.ids[b]));
+      if (ua === ub) return {error: {key: 'both', fix: 'bothFix', p: {a: students[r.ids[a]], b: students[r.ids[b]], names: label(ua.ids)}}};
+      ua.foes.add(ub); ub.foes.add(ua);
+    }
+  }
+  for (const u of units.values()) if (u.ids.length > max) return {error: {key: 'big', fix: 'bigFix', p: {n: u.ids.length, names: label(u.ids), max}}};
+  for (const r of active) if (r.type === 'apart' && r.ids.length > sizes.length) return {error: {key: 'few', fix: 'fewFix', p: {n: r.ids.length, names: label(r.ids), g: sizes.length}}};
+
+  // Only linked or separated students need a search; everyone else fills the open places.
+  const all = [...units.values()];
+  const hard = all.filter(u => u.ids.length > 1 || u.foes.size);
+  const free = all.filter(u => u.ids.length === 1 && !u.foes.size).map(u => u.ids[0]);
+  const deadline = performance.now() + 2500;
+  let status = 'limit', groups;
+  for (let attempt = 0; status === 'limit' && performance.now() < deadline; attempt++) {
+    const budget = attempt < 20 ? 3000 : Infinity;
+    const todo = new Set(shuffle([...hard]));
+    const room = [...sizes];
+    groups = sizes.map(() => []);
+    let nodes = 0;
+    const step = () => {
+      if (!todo.size) return 'ok';
+      if (++nodes > budget || performance.now() > deadline) return 'limit';
+      let best = null, options = null;
+      for (const u of todo) {
+        const o = [];
+        for (let g = 0; g < room.length; g++) if (room[g] >= u.ids.length && !groups[g].some(x => u.foes.has(x))) o.push(g);
+        if (!o.length) return 'none';
+        if (!best || o.length < options.length || (o.length === options.length && u.ids.length > best.ids.length)) { best = u; options = o; }
+      }
+      todo.delete(best);
+      const triedEmpty = new Set();
+      for (const g of shuffle(options)) {
+        // Empty groups of equal size are interchangeable, so one try covers them all.
+        if (!groups[g].length) { if (triedEmpty.has(room[g])) continue; triedEmpty.add(room[g]); }
+        groups[g].push(best); room[g] -= best.ids.length;
+        const s = step();
+        if (s !== 'none') return s;
+        groups[g].pop(); room[g] += best.ids.length;
+      }
+      todo.add(best);
+      return 'none';
+    };
+    status = step();
+  }
+  if (status === 'none') return {error: {key: 'impossible', fix: 'generalFix'}};
+  if (status !== 'ok') return {error: {key: 'unknown', fix: 'unknownFix'}};
+  shuffle(free);
+  return {groups: groups.map((us, g) => {
+    const ids = us.flatMap(u => u.ids);
+    while (ids.length < sizes[g]) ids.push(free.pop());
+    return shuffle(ids).map(i => students[i]);
+  })};
+}
+
+/* ---------- Page ---------- */
+const roster = () => parseNames($('#names').value);
+const options = () => ({mode: $('input[name=mode]:checked').value, count: Number($('#groupsInput').value), size: Number($('#sizeInput').value), leftover: $('#leftover').value});
+const signature = groups => groups.map(g => [...g].sort().join('\u0001')).sort().join('\u0002');
+
+function render() {
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  $('#toggleLang').textContent = lang === 'en' ? '한국어' : 'English';
+  $('#toggleLang').lang = lang === 'en' ? 'ko' : 'en';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.aria)));
+  $('#names').placeholder = t('placeholder');
+  document.querySelectorAll('#leftover option').forEach(o => { o.textContent = t(o.value); });
+  renderSetup(); renderResult();
+}
+function renderSetup() {
+  const {list, numbered} = roster(), o = options(), plan = planSizes(list.length, o);
+  const inList = new Set(list);
+  picked = new Set([...picked].filter(n => inList.has(n)));
+  $('#count').textContent = list.length;
+  $('#groupCount').textContent = plan.sizes ? plan.sizes.length : '–';
+  $('#dupes').hidden = !numbered.length;
+  $('#dupes').textContent = numbered.length ? t('dupes', {names: numbered.join(', ')}) : '';
+  $('#countRow').hidden = o.mode !== 'count';
+  $('#sizeRow').hidden = o.mode !== 'size';
+  $('#leftRow').hidden = !(o.mode === 'size' && o.size >= 2 && list.length % o.size);
+  if (plan.sizes) {
+    const tally = new Map();
+    plan.sizes.forEach(s => tally.set(s, (tally.get(s) || 0) + 1));
+    const parts = [...tally].map(([size, n]) => t(n === 1 ? 'part1' : 'part', {n, size})).join(', ');
+    $('#preview').textContent = t('preview', {s: list.length, g: plan.sizes.length, parts});
+  } else $('#preview').textContent = t(plan.error.key, plan.error.p);
+  $('#chips').innerHTML = list.length && list.length <= MAX_STUDENTS
+    ? list.map(n => `<button type="button" class="chip" data-name="${esc(n)}" aria-pressed="${picked.has(n)}">${esc(n)}</button>`).join('')
+    : `<span class="hint">${esc(list.length ? t('tooMany', {n: list.length, max: MAX_STUDENTS}) : t('noStudents'))}</span>`;
+  $('#addTogether').disabled = $('#addApart').disabled = picked.size < 2;
+  $('#rules').innerHTML = rules.map((r, i) => {
+    const missing = r.names.filter(n => !inList.has(n));
+    const names = r.names.map(n => inList.has(n) ? esc(n) : `<s>${esc(n)}</s>`).join(', ');
+    return `<li><div><span class="badge ${r.type}">${esc(t(r.type))}</span>${names}${missing.length ? `<small>${esc(t('ignored', {names: missing.join(', ')}))}</small>` : ''}</div><button type="button" class="remove" data-rule="${i}" aria-label="${esc(t('remove') + ': ' + r.names.join(', '))}" title="${esc(t('remove'))}">×</button></li>`;
+  }).join('');
+}
+function renderResult() {
+  $('#error').hidden = !error;
+  $('#error').innerHTML = error ? `<strong>${esc(t('errTitle'))}</strong><p>${esc(t(error.key, error.p))}</p>${error.fix ? `<p>${esc(t(error.fix))}</p>` : ''}` : '';
+  $('#output').hidden = !result;
+  $('#empty').hidden = !!(result || error);
+  $('#stale').hidden = !stale;
+  if (!result) { $('#groups').innerHTML = ''; return; }
+  $('#printDate').textContent = result.date.toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US', {year: 'numeric', month: 'long', day: 'numeric'});
+  $('#groups').innerHTML = result.groups.map((g, i) => `<article class="group"><h3>${esc(t('group', {n: i + 1}))}<span>${g.length}</span></h3><ul>${g.map(n => `<li>${esc(n)}</li>`).join('')}</ul></article>`).join('');
+}
+function changed() {
+  error = null;
+  if (result) stale = true;
+  renderSetup(); renderResult();
+}
+function toast(text) {
+  const el = $('#toast');
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function generate() {
+  const {list} = roster(), plan = planSizes(list.length, options());
+  let out = plan.error ? plan : makeGroups(list, plan.sizes, rules), repeated = false;
+  if (out.groups && result) {
+    const before = signature(result.groups);
+    for (let i = 0; i < 12 && out.groups && signature(out.groups) === before; i++) {
+      const next = makeGroups(list, plan.sizes, rules);
+      if (next.groups) out = next;
+    }
+    repeated = signature(out.groups) === before;
+  }
+  if (out.error) { error = out.error; if (result) stale = true; }
+  else { error = null; stale = false; result = {groups: out.groups, date: new Date()}; toast(t(repeated ? 'same' : 'made')); }
+  renderResult();
+  if (matchMedia('(max-width:900px)').matches) $('#result').scrollIntoView({block: 'start'});
+}
+function addRule(type) {
+  const names = [...picked], key = [...names].sort().join('\u0001');
+  if (rules.some(r => r.type === type && [...r.names].sort().join('\u0001') === key)) { toast(t('ruleExists')); return; }
+  rules.push({type, names}); picked.clear(); changed();
+}
+const resultText = () => result.groups.map((g, i) => `${t('group', {n: i + 1})}: ${g.join(', ')}`).join('\n');
+function resultCsv() {
+  // A leading apostrophe stops spreadsheets from running a name as a formula.
+  const cell = v => '"' + String(v).replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""') + '"';
+  const rows = [[t('csvGroup'), t('csvStudent')], ...result.groups.flatMap((g, i) => g.map(n => [t('group', {n: i + 1}), n]))];
+  return '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall back below */ }
+  const box = document.createElement('textarea');
+  box.value = text; box.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.append(box); box.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  box.remove();
+  return ok;
+}
+function clearAll() {
+  $('#names').value = ''; rules = []; picked.clear(); result = null; stale = false; error = null;
+  $('input[name=mode][value=count]').checked = true;
+  $('#groupsInput').value = 6; $('#sizeInput').value = 4; $('#leftover').value = 'smaller';
+}
+
+$('#names').addEventListener('input', changed);
+document.querySelectorAll('input[name=mode],#leftover').forEach(e => e.addEventListener('change', changed));
+['#groupsInput', '#sizeInput'].forEach(s => $(s).addEventListener('input', changed));
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-name]');
+  if (!b) return;
+  const n = b.dataset.name;
+  if (picked.has(n)) picked.delete(n); else picked.add(n);
+  b.setAttribute('aria-pressed', picked.has(n));
+  $('#addTogether').disabled = $('#addApart').disabled = picked.size < 2;
+});
+$('#addTogether').addEventListener('click', () => addRule('together'));
+$('#addApart').addEventListener('click', () => addRule('apart'));
+$('#rules').addEventListener('click', e => {
+  const b = e.target.closest('[data-rule]');
+  if (b) { rules.splice(Number(b.dataset.rule), 1); changed(); }
+});
+$('#make').addEventListener('click', generate);
+$('#again').addEventListener('click', generate);
+$('#sample').addEventListener('click', () => {
+  if (($('#names').value.trim() || rules.length) && !confirm(t('askSample'))) return;
+  clearAll();
+  const s = samples[lang];
+  $('#names').value = s.join('\n');
+  rules = [{type: 'together', names: [s[0], s[7]]}, {type: 'apart', names: [s[1], s[4], s[9]]}];
+  render(); toast(t('loaded'));
+});
+$('#reset').addEventListener('click', () => {
+  if (($('#names').value.trim() || rules.length || result) && !confirm(t('askReset'))) return;
+  clearAll(); render(); toast(t('cleared'));
+});
+$('#copy').addEventListener('click', async () => toast(t(await copyText(resultText()) ? 'copied' : 'copyFail')));
+$('#csv').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([resultCsv()], {type: 'text/csv;charset=utf-8'}));
+  a.download = `${t('file')}-day-002.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(t('saved'));
+});
+$('#print').addEventListener('click', () => window.print());
+$('#toggleLang').addEventListener('click', () => {
+  lang = lang === 'en' ? 'ko' : 'en';
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage unavailable */ }
+  render();
+});
+try { if (localStorage.getItem(LANG_KEY) === 'ko') lang = 'ko'; } catch (e) { /* storage unavailable */ }
+render();
+</script>
+</body>
+</html>

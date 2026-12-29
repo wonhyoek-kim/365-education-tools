@@ -2,6 +2,25 @@
 
 A growing collection of free, practical tools for teaching, learning, and school work. Each daily project is designed to run independently in a modern browser, work without a server or paid API, and keep student information on the user's device.
 
+Try the tools: <https://wonhyoek-kim.github.io/365-education-tools/>
+
+## Day 002: Smart Student Group Maker
+
+Paste a class list and make balanced random groups. The interface opens in English and can be switched to Korean.
+
+- Type or paste names, one per line or separated by commas. Rows copied from a spreadsheet also work.
+- Set the number of groups or the number of students per group. Group sizes never differ by more than one student.
+- Keep selected students together, or keep them apart.
+- See which rules conflict when no valid grouping is possible.
+- Shuffle again, copy the groups, download a CSV file, print, or save as PDF.
+- Load a sample class of fictional names, or reset everything.
+
+Open [`apps/day-002/index.html`](apps/day-002/index.html) directly in a browser.
+
+**Privacy.** Student names are processed in the open browser tab. They are not uploaded or saved, and they are cleared when the page is closed or reloaded. Only the language choice is kept in `localStorage`. The page's content security policy also blocks scripts from making network requests. Copied text, CSV files, and printouts are under your control, so handle them according to your school's privacy rules.
+
+**Limits.** The tool supports up to 200 students. With many overlapping rules, the search stops after about 2.5 seconds. The tool then says that no arrangement was found in time, which is different from saying that none exists. Groups are random within your rules; the tool does not consider achievement, language, or other student characteristics.
+
 ## Day 001: Performance Assessment Rubric Builder
 
 Create and revise assessment criteria, set points for each achievement level, calculate the total possible score, export a UTF-8 CSV file, and print or save the rubric as PDF. The interface is available in Korean and English. An example rubric is included.
@@ -16,34 +35,25 @@ The app saves the current rubric in browser `localStorage` on this device. Do no
 .
 ├── index.html                 # Project hub and daily project list
 ├── apps/
-│   └── day-001/
-│       └── index.html         # Standalone rubric builder
-├── docs/
-│   └── DAY-001-SHORTS-KO.md   # Korean short-form video script
-├── logs/                      # Work and verification records
+│   ├── day-001/
+│   │   └── index.html         # Standalone rubric builder
+│   └── day-002/
+│       └── index.html         # Standalone student group maker
 ├── CHANGELOG.md
-├── ROADMAP.md                 # 30 follow-up project topics
 ├── LICENSE
 └── README.md
 ```
 
 ## Privacy and accessibility
 
-- All rubric editing, saving, printing, and CSV generation happen in the browser.
+- All editing, grouping, printing, and CSV generation happen in the browser.
 - There are no external scripts, fonts, analytics, or API calls.
-- The layout adapts to narrow screens; the rubric table can scroll horizontally.
+- The layout adapts to narrow screens; the Day 001 rubric table can scroll horizontally.
 - Inputs have labels, and the language and deletion controls expose accessible names.
 
 ## Roadmap
 
-The planned topics for Days 002–031 are listed in [`ROADMAP.md`](ROADMAP.md). Topics may change after classroom use and review.
-
-## Review and operations
-
-- [DAY 001 user review checklist](docs/DAY-001-REVIEW-CHECKLIST.md)
-- [Pre-publication security and contribution review](docs/DAY-001-SECURITY-REVIEW.md)
-- [Short-form production handoff](docs/DAY-001-VIDEO-PRODUCTION-HANDOFF.md)
-- [Daily operations and portfolio database proposal](docs/OPERATIONS.md)
+The planned topics for Days 003–031 are listed on the [project hub](index.html). Topics may change after classroom use and review.
 
 ## Author
 
