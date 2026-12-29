@@ -1,0 +1,6 @@
+# Local operational notes may include internal paths and review context.
+/logs/
+/test-results/
+/playwright-report/
+
+/docs/
