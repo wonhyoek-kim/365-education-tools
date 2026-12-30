@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.1] - 2026-12-30
+
+### Fixed
+- Day 001: long descriptions, criterion names, and assignment details are no longer cut off in print/PDF.
+- Day 001: the total score is shown at full size.
+- Day 001: removed the fixed "4 / 4" scores from the table header, because each criterion has its own points.
+- Day 001: level scores follow the criterion's points until they are edited, and editing one level no longer resets the others.
+- Day 001: moving from one score field to another no longer loses the cursor.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added
