@@ -33,7 +33,7 @@
 - Editable criteria, per-criterion maximum points, and editable scores and descriptions for four achievement levels.
 - Automatic total possible score calculation.
 - Example rubric, local browser persistence, CSV export, and print/PDF layout.
-- English README, MIT License, roadmap, Korean short-form script, and work log.
+- English README, MIT License, and roadmap.
 
 ### Notes
-- Initial review build. No GitHub repository was created or pushed, and no public deployment was made.
+- Initial build, published on GitHub Pages on 2026-12-29.
