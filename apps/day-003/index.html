@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Build exit tickets for the end of class. Edit a template, print several to a page or show the questions on screen, then tally the results. Free, no sign-up.">
+<meta name="theme-color" content="#f5f6f2">
+<title>Exit Ticket Builder · Day 003</title>
+<style>
+:root{--ink:#202820;--muted:#5d6a61;--paper:#f5f6f2;--card:#fff;--line:#dce2da;--green:#235f46;--lime:#d8ed8c;--red:#a83f36;--shadow:0 14px 38px #23352a10}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:lang(ko){word-break:keep-all}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #86a88e;outline-offset:2px}
+.wrap{max-width:1420px;margin:auto;padding:0 26px}
+.top{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.brand{font-size:13px;font-weight:850;letter-spacing:.06em}
+.brand a{color:var(--green);text-decoration:none}
+.btn{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:10px;font-weight:750}
+.btn:hover:not(:disabled){border-color:#9eafa2}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{color:var(--red)}
+.btn.big{width:100%;padding:14px;font-size:17px}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.intro{padding:34px 0 25px}
+.kicker{font-size:11px;letter-spacing:.13em;color:var(--green);font-weight:900}
+.titleline{display:flex;justify-content:space-between;gap:20px;align-items:end}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.05em;margin:9px 0 7px}
+.subtitle{color:var(--muted);margin:0}
+.summary{display:flex;gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 15px;min-width:115px}
+.stat span{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.stat strong{font-size:22px;letter-spacing:-.04em}
+.layout{display:grid;grid-template-columns:minmax(330px,480px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel h2{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+textarea,.field{width:100%;border:1px solid var(--line);border-radius:10px;background:#f7f8f5;padding:10px 12px;font-size:16px}
+textarea{min-height:190px;resize:vertical;line-height:1.5}
+textarea:focus,.field:focus{background:#fff;border-color:#86a88e}
+.warn{background:#fbf3dc;border-radius:10px;padding:9px 12px;font-size:13px;margin:10px 0 0;overflow-wrap:anywhere}
+.stack{display:block;font-weight:700;margin:0 0 12px}
+.stack .field{margin-top:5px;font-weight:400}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+.tpl{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;font-weight:750}
+.tpl small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+.tpl[aria-pressed=true]{border-color:var(--green);background:#edf3ea}
+.q{border-top:1px solid var(--line);padding:13px 0}
+.q:first-child{border-top:0;padding-top:4px}
+.qhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.qhead b{flex:1}
+.q textarea{min-height:66px}
+.q .opts{margin-top:4px;min-height:96px;color:var(--ink)}
+.icon{border:1px solid var(--line);background:#fff;border-radius:9px;min-width:38px;height:38px;font-weight:800;color:#4e5d52}
+.icon.del:hover{color:var(--red)}
+.qrow{display:flex;gap:8px;margin-top:8px}
+.qrow select{flex:1;min-width:0}
+.small{font-size:13px;color:var(--muted);display:block;margin-top:8px}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;font-weight:700}
+.checks label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0}
+.checks input{accent-color:var(--green);width:18px;height:18px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px;border:0;padding:0}
+.seg label{border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:700;display:flex;gap:7px;align-items:center;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--green);background:#edf3ea}
+.seg input{accent-color:var(--green)}
+.row{display:grid;grid-template-columns:1fr 104px;gap:10px;align-items:center;margin-bottom:10px;font-weight:700}
+.info{background:#e9eee6;border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.resulthead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.resulthead h2{font-size:20px;margin:0}
+.viewport{background:#dfe5dc;border-radius:12px;padding:14px;overflow:hidden}
+.scaler{margin:auto;overflow:hidden;background:#fff;box-shadow:0 6px 20px #23352a22}
+.scaler .sheet{transform-origin:0 0}
+/* Printed page: the usable area fits both A4 and US Letter with 10 mm margins. */
+.sheet{width:186mm;height:255mm;display:grid;background:#fff;color:#111}
+.n1{grid-template:1fr/1fr}.n2{grid-template:1fr 1fr/1fr}.n4{grid-template:1fr 1fr/1fr 1fr}
+.ticket{min-width:0;min-height:0;overflow:hidden;padding:6mm;display:flex;flex-direction:column;border:0 dashed #999;font-size:12pt;line-height:1.35;overflow-wrap:anywhere}
+.n1 .ticket{font-size:15pt;padding:8mm}
+.n4 .ticket{font-size:10.5pt;padding:5mm}
+.n2 .ticket:nth-child(1),.n4 .ticket:nth-child(-n+2){border-bottom-width:1px}
+.n4 .ticket:nth-child(odd){border-right-width:1px}
+.ticket>*{flex:none}
+.thead{display:flex;justify-content:space-between;gap:4mm;align-items:baseline;border-bottom:2px solid #111;padding-bottom:1.5mm}
+.thead strong{font-size:1.15em}
+.thead span{font-size:.92em;text-align:right}
+.who{display:flex;gap:4mm;margin-top:3mm;font-size:.9em}
+.who span{display:flex;flex:1;gap:1.5mm;align-items:flex-end}
+.who span:last-child:not(:first-child){flex:.62}
+.who i{flex:1;border-bottom:1px solid #555;height:5mm}
+.tq{margin-top:3mm;display:flex;flex-direction:column}
+.tq.grow{flex:1 0 auto}
+.tq p{margin:0;font-weight:700;white-space:pre-line}
+.lines{flex:1 0 14.2mm;height:0;overflow:hidden}
+.lines i{display:block;height:7mm;border-bottom:1px solid #999}
+.opt{display:flex;gap:2mm;align-items:baseline;margin-top:1.2mm}
+.opt::before{content:"";flex:none;width:3.2mm;height:3.2mm;border:1px solid #333;border-radius:.5mm;transform:translateY(.5mm)}
+.selfrow{display:flex;gap:1mm 5mm;flex-wrap:wrap}
+.tallies{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.tally{border:1px solid var(--line);border-top:6px solid var(--c);border-radius:13px;overflow:hidden;background:#fff}
+.add{display:block;width:100%;border:0;background:#fff;padding:12px 8px 8px;text-align:center}
+.add:hover{background:#f7f8f5}
+.add:active{background:#edf3ea}
+.add span{display:block;font-weight:800}
+.add strong{display:block;font-size:44px;line-height:1.15;letter-spacing:-.04em}
+.add em{font-style:normal;color:var(--muted);font-size:14px}
+.minus{width:100%;border:0;border-top:1px solid var(--line);background:#fbfcfa;padding:8px;font-weight:800;color:#4e5d52}
+.bar{display:flex;height:20px;border-radius:99px;overflow:hidden;background:#e9eee6;margin:15px 0 7px;gap:2px}
+.bar i{display:block;background:var(--c)}
+.got{--c:#2f7d5b}.almost{--c:#e0a42e}.reteach{--c:#c65a45}
+.notes{min-height:80px;margin-top:5px;font-weight:400}
+#sheets{display:none}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#10271c;color:#fff}
+.stage{min-height:100%;display:flex;flex-direction:column;padding:clamp(16px,3vw,44px)}
+.stagehead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.stagehead h2{margin:0;font-size:clamp(20px,2.6vw,40px);letter-spacing:-.03em;color:var(--lime);overflow-wrap:anywhere}
+.clock{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clock strong{font-size:clamp(30px,4vw,60px);font-variant-numeric:tabular-nums;line-height:1}
+.clock.over strong{color:#ffb59f}
+.dark{background:#ffffff18;border:1px solid #ffffff45;color:#fff;border-radius:10px;padding:9px 13px;font-weight:750}
+.dark option{color:#111}
+.stage ol{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3.4vh,44px);margin:20px 0;padding:0;list-style:none;counter-reset:q}
+.stage li{counter-increment:q;font-size:clamp(23px,3.7vw,58px);line-height:1.22;font-weight:750;display:grid;grid-template-columns:1.5em 1fr;letter-spacing:-.02em;overflow-wrap:anywhere;white-space:pre-line}
+.stage li::before{content:counter(q);color:var(--lime)}
+.stage li div{grid-column:2;display:flex;flex-wrap:wrap;gap:.35em .5em;margin-top:.4em;font-size:.66em;white-space:normal}
+.stage li div span{border:2px solid #ffffff55;border-radius:.5em;padding:.15em .6em}
+.footnote{margin:10px 0 40px;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#203d2d;color:#fff;border-radius:9px;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:5}
+.toast.show{opacity:1}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.wrap{padding:0 15px}.titleline{align-items:start;flex-direction:column}.summary{width:100%}.stat{flex:1}.result .actions .btn{flex:1 1 40%}}
+@media(max-width:480px){.brand .long{display:none}.panel{padding:15px}.tallies{gap:7px}.add span{font-size:14px}}
+@media print{
+@page{margin:10mm}
+body{background:#fff}
+.wrap,.toast,dialog{display:none!important}
+#sheets{display:block}
+#sheets .sheet{break-after:page;break-inside:avoid;margin:auto}
+#sheets .sheet:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><a href="../../index.html">← 365 · EDUCATION INNOVATION</a> <span class="long">/ DAY 003</span></div>
+  <button class="btn" id="toggleLang" type="button">한국어</button>
+</header>
+<main>
+  <section class="intro">
+    <div class="kicker" data-t="kicker"></div>
+    <div class="titleline">
+      <div><h1 data-t="title">Exit Ticket Builder</h1><p class="subtitle" data-t="subtitle"></p></div>
+      <div class="actions">
+        <button class="btn" id="sample" type="button" data-t="sample"></button>
+        <button class="btn danger" id="reset" type="button" data-t="reset"></button>
+      </div>
+    </div>
+  </section>
+  <div class="layout">
+    <div class="setup">
+      <section class="panel">
+        <h2 data-t="step1"></h2>
+        <div class="tpls" id="tpls" role="group" data-aria="step1"></div>
+      </section>
+      <section class="panel">
+        <h2 data-t="step2"></h2>
+        <p class="hint" data-t="editHint"></p>
+        <label class="stack"><span data-t="topic"></span><input class="field" id="topic" maxlength="80" autocomplete="off"></label>
+        <div id="qs"></div>
+        <button class="btn" id="addQ" type="button" data-t="addQ"></button>
+      </section>
+      <section class="panel">
+        <h2 data-t="step3"></h2>
+        <fieldset class="seg" data-aria="perPage">
+          <label><input type="radio" name="per" value="1"><span data-t="per1"></span></label>
+          <label><input type="radio" name="per" value="2"><span data-t="per2"></span></label>
+          <label><input type="radio" name="per" value="4"><span data-t="per4"></span></label>
+        </fieldset>
+        <div class="row"><label for="count" data-t="howMany"></label><input class="field" id="count" type="number" inputmode="numeric" min="1" max="200" step="1"></div>
+        <div class="checks">
+          <label><input type="checkbox" id="showName"><span data-t="nameLine"></span></label>
+          <label><input type="checkbox" id="showDate"><span data-t="dateLine"></span></label>
+        </div>
+        <p class="info" id="pages" role="status"></p>
+      </section>
+    </div>
+    <div class="result">
+      <section class="panel">
+        <div class="resulthead">
+          <h2 data-t="preview"></h2>
+          <div class="actions">
+            <button class="btn primary" id="print" type="button" data-t="print"></button>
+            <button class="btn" id="show" type="button" data-t="show"></button>
+          </div>
+        </div>
+        <p class="warn" id="fit" role="status" style="margin:0 0 12px" hidden data-t="fit"></p>
+        <div class="viewport" id="viewport"><div class="scaler" id="scaler"></div></div>
+      </section>
+      <section class="panel" id="results">
+        <h2 data-t="step4"></h2>
+        <p class="hint" data-t="tallyHint"></p>
+        <div class="tallies" id="tallies"></div>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+        <p class="hint" id="total" role="status"></p>
+        <label class="stack"><span data-t="notes"></span><textarea class="notes" id="notes" maxlength="1000"></textarea></label>
+        <div class="actions">
+          <button class="btn" id="copy" type="button" data-t="copy"></button>
+          <button class="btn" id="csv" type="button" data-t="csv"></button>
+          <button class="btn danger" id="clearTally" type="button" data-t="clearTally"></button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <p class="footnote" data-t="privacy"></p>
+</main>
+</div>
+<div id="sheets" aria-hidden="true"></div>
+<dialog id="stage" aria-labelledby="stageTitle">
+  <div class="stage">
+    <div class="stagehead">
+      <h2 id="stageTitle"></h2>
+      <div class="clock" id="clock">
+        <strong id="time" role="timer">3:00</strong>
+        <select class="dark" id="minutes" data-aria="minutes"></select>
+        <button class="dark" id="startTimer" type="button"></button>
+        <button class="dark" id="resetTimer" type="button" data-t="timerReset"></button>
+        <button class="dark" id="closeStage" type="button" data-t="close"></button>
+      </div>
+    </div>
+    <ol id="stageQs"></ol>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const LANG_KEY = 'edu365-lang', DATA_KEY = 'edu365-day003', MAX_Q = 4, MAX_TICKETS = 200;
+const LEVELS = ['got', 'almost', 'reteach'];
+
+const tr = {
+  en: {
+    kicker: 'FORMATIVE ASSESSMENT · DAY 003', title: 'Exit Ticket Builder', docTitle: 'Exit Ticket Builder · Day 003',
+    subtitle: 'Check understanding in the last few minutes of class.',
+    sample: 'Load example', reset: 'Reset',
+    step1: '1. Pick a template', step2: '2. Edit the questions', editHint: 'Short questions work best. Two or three fit well on a quarter page.',
+    topic: 'Lesson topic', topicPh: 'e.g., Photosynthesis', question: 'Question {n}', qPh: 'Type a question',
+    type: 'Answer type for question {n}', open: 'Written answer', choice: 'Answer choices', self: 'Self-rating',
+    opts: 'Choices, one per line', up: 'Move question {n} up', down: 'Move question {n} down', del: 'Delete question {n}', addQ: '+ Add a question',
+    selfOpts: ['Got it', 'Almost', 'I need help'],
+    step3: '3. Set up the page', perPage: 'Tickets per page', per1: '1 per page', per2: '2 per page', per4: '4 per page',
+    howMany: 'How many tickets?', nameLine: 'Name line', dateLine: 'Date line',
+    pages: 'Tickets: {n} · Pages: {p}', badCount: 'Enter a whole number of tickets from 1 to {max}.', noQ: 'Type at least one question first.',
+    preview: 'Page preview', print: 'Print / Save as PDF', show: 'Show on screen',
+    fit: 'Some text doesn’t fit on the ticket. Put fewer tickets on a page or shorten the questions.',
+    ticket: 'Exit Ticket', name: 'Name', date: 'Date',
+    step4: '4. Tally the results', tallyHint: 'Read each ticket, or ask for a show of hands. Then tap a box to add one.',
+    got: 'Got it', almost: 'Almost', reteach: 'Reteach', addOne: 'Add one to {level}. Now {n}.', minus: 'Remove one from {level}',
+    total: 'Tickets counted: {n}', notes: 'Plan for next lesson', notesPh: 'What will you review? Don’t enter student names.',
+    copy: 'Copy results', csv: 'Download CSV', clearTally: 'Clear tally',
+    privacy: 'Your questions, tally, and notes are saved only in this browser on this device. Nothing is uploaded. Reset deletes them. Student names are not needed.',
+    minutes: 'Timer length', min: '{n} min', start: 'Start timer', pause: 'Pause', timerReset: 'Reset timer', close: 'Close', timeUp: 'Time is up.',
+    askTpl: 'Replace your questions with this template?', askSample: 'Replace your current ticket, tally, and notes with the example?',
+    askReset: 'Delete your questions, tally, and notes?', askTally: 'Clear the tally? Your questions and notes will stay.',
+    loaded: 'Example loaded.', cleared: 'Everything was reset.', tallyCleared: 'Tally cleared.',
+    copied: 'Results copied.', copyFail: 'Copying was blocked. Download the CSV instead.', saved: 'CSV download started.', nothing: 'Count at least one ticket first.',
+    csvLevel: 'Level', csvCount: 'Count', csvPct: 'Percent', csvTotal: 'Total', file: 'exit-ticket-results'
+  },
+  ko: {
+    kicker: '형성평가 · DAY 003', title: '형성평가 출구 티켓', docTitle: '형성평가 출구 티켓 · Day 003',
+    subtitle: '수업 끝 몇 분 동안 학생의 이해도를 확인하세요.',
+    sample: '예시 불러오기', reset: '초기화',
+    step1: '1. 양식 고르기', step2: '2. 질문 다듬기', editHint: '질문은 짧을수록 좋습니다. 한 쪽에 4장씩 인쇄할 때는 2~3개가 알맞습니다.',
+    topic: '수업 주제', topicPh: '예: 광합성', question: '질문 {n}', qPh: '질문을 입력하세요',
+    type: '질문 {n} 답변 방식', open: '서술형', choice: '선택형', self: '자기 점검',
+    opts: '선택지 (한 줄에 하나씩)', up: '질문 {n} 위로 이동', down: '질문 {n} 아래로 이동', del: '질문 {n} 삭제', addQ: '+ 질문 추가',
+    selfOpts: ['이해했어요', '조금 헷갈려요', '도움이 필요해요'],
+    step3: '3. 인쇄 설정', perPage: '한 쪽에 넣을 장수', per1: '쪽당 1장', per2: '쪽당 2장', per4: '쪽당 4장',
+    howMany: '모두 몇 장이 필요한가요?', nameLine: '이름 칸', dateLine: '날짜 칸',
+    pages: '티켓 {n}장 · 인쇄 {p}쪽', badCount: '티켓 수를 1부터 {max}까지의 정수로 입력하세요.', noQ: '질문을 하나 이상 입력하세요.',
+    preview: '인쇄 미리보기', print: '인쇄 / PDF 저장', show: '화면에 크게 띄우기',
+    fit: '글이 티켓 안에 다 들어가지 않습니다. 한 쪽에 넣을 장수를 줄이거나 질문을 짧게 고치세요.',
+    ticket: '출구 티켓', name: '이름', date: '날짜',
+    step4: '4. 결과 집계', tallyHint: '티켓을 읽거나 손을 들게 한 뒤, 해당 칸을 눌러 한 명씩 더하세요.',
+    got: '이해함', almost: '애매함', reteach: '다시 설명', addOne: '{level} 1명 추가. 현재 {n}명.', minus: '{level} 1명 빼기',
+    total: '집계한 티켓: {n}장', notes: '다음 수업 계획', notesPh: '무엇을 다시 다룰까요? 학생 이름은 적지 마세요.',
+    copy: '결과 복사', csv: 'CSV 다운로드', clearTally: '집계 지우기',
+    privacy: '질문, 집계, 메모는 이 기기의 브라우저에만 저장되며 외부로 전송되지 않습니다. 초기화하면 삭제됩니다. 학생 이름은 필요하지 않습니다.',
+    minutes: '타이머 시간', min: '{n}분', start: '타이머 시작', pause: '일시정지', timerReset: '타이머 초기화', close: '닫기', timeUp: '시간이 끝났습니다.',
+    askTpl: '지금 질문을 이 양식으로 바꿀까요?', askSample: '지금 티켓, 집계, 메모를 예시로 바꿀까요?',
+    askReset: '질문, 집계, 메모를 모두 삭제할까요?', askTally: '집계를 지울까요? 질문과 메모는 그대로 남습니다.',
+    loaded: '예시를 불러왔습니다.', cleared: '모두 초기화했습니다.', tallyCleared: '집계를 지웠습니다.',
+    copied: '결과를 복사했습니다.', copyFail: '복사가 차단되었습니다. CSV로 저장해 주세요.', saved: 'CSV 다운로드를 시작했습니다.', nothing: '티켓을 하나 이상 집계하세요.',
+    csvLevel: '구분', csvCount: '인원', csvPct: '비율(%)', csvTotal: '합계', file: '출구티켓_결과'
+  }
+};
+
+// Each question: [answer type, text, choices]
+const templates = {
+  en: {
+    quick: ['Quick check', 'Learning, questions, confidence', [['open', 'What is the most important thing you learned today?'], ['open', 'What question do you still have?'], ['self', 'How well do you understand today’s lesson?']]],
+    t321: ['3-2-1', 'Three things, two ideas, one question', [['open', '3 things I learned'], ['open', '2 ideas I found interesting'], ['open', '1 question I still have']]],
+    muddy: ['Muddiest point', 'Find what was confusing', [['open', 'What was the most confusing part of today’s lesson?'], ['open', 'What would help you understand it better?']]],
+    choice: ['Choose and explain', 'One item and a reason', [['choice', 'Which statement is correct?', 'Statement A\nStatement B\nStatement C'], ['open', 'Explain why you chose it.']]],
+    connect: ['Real-life connection', 'Use the idea outside class', [['open', 'Where could you use today’s idea outside school?'], ['open', 'Give one example and explain it.']]],
+    blank: ['Blank', 'Write your own questions', [['open', '']]]
+  },
+  ko: {
+    quick: ['빠른 점검', '배운 점, 궁금한 점, 자신감', [['open', '오늘 배운 것 중 가장 중요한 것은 무엇인가요?'], ['open', '아직 궁금한 점은 무엇인가요?'], ['self', '오늘 수업을 얼마나 이해했나요?']]],
+    t321: ['3-2-1', '배운 점 3, 흥미로운 점 2, 질문 1', [['open', '새로 배운 점 3가지'], ['open', '흥미로웠던 점 2가지'], ['open', '아직 궁금한 점 1가지']]],
+    muddy: ['헷갈린 부분', '어려웠던 내용 찾기', [['open', '오늘 수업에서 가장 헷갈린 부분은 무엇인가요?'], ['open', '무엇이 있으면 더 잘 이해할 수 있을까요?']]],
+    choice: ['고르고 설명하기', '문항 하나와 이유', [['choice', '알맞은 설명을 고르세요.', '설명 1\n설명 2\n설명 3'], ['open', '그렇게 고른 이유를 쓰세요.']]],
+    connect: ['생활과 연결', '배운 내용을 교실 밖에서 써 보기', [['open', '오늘 배운 내용을 생활 속 어디에 쓸 수 있을까요?'], ['open', '예를 하나 들어 설명하세요.']]],
+    blank: ['빈 양식', '질문을 직접 작성', [['open', '']]]
+  }
+};
+const samples = {
+  en: {topic: 'Photosynthesis', qs: [['open', 'What do plants need to make their own food?'], ['choice', 'Which gas do plants take in for photosynthesis?', 'Carbon dioxide\nOxygen\nNitrogen'], ['self', 'How well do you understand today’s lesson?']]},
+  ko: {topic: '광합성', qs: [['open', '식물이 스스로 양분을 만들 때 필요한 것은 무엇인가요?'], ['choice', '광합성을 할 때 식물이 흡수하는 기체는 무엇인가요?', '이산화 탄소\n산소\n질소'], ['self', '오늘 수업을 얼마나 이해했나요?']]}
+};
+
+const $ = s => document.querySelector(s);
+const t = (key, p = {}) => String(tr[lang][key]).replace(/\{(\w+)\}/g, (_, k) => p[k]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const makeQs = list => list.map(([type, text, opts = '']) => ({type, text, opts}));
+const fresh = () => ({tpl: 'quick', edited: false, topic: '', qs: makeQs(templates[lang].quick[2]), per: 4, count: 28, name: true, date: true, tally: {got: 0, almost: 0, reteach: 0}, notes: ''});
+
+let lang = 'en', state;
+
+/* ---------- Saving on this device ---------- */
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DATA_KEY));
+    if (!d || !Array.isArray(d.qs)) return fresh();
+    const base = fresh(), num = n => Number.isInteger(n) && n >= 0 && n < 10000 ? n : 0;
+    return {
+      tpl: templates.en[d.tpl] ? d.tpl : '', edited: !!d.edited, topic: String(d.topic || '').slice(0, 80),
+      qs: d.qs.slice(0, MAX_Q).map(q => ({type: ['open', 'choice', 'self'].includes(q.type) ? q.type : 'open', text: String(q.text || ''), opts: String(q.opts || '')})),
+      per: [1, 2, 4].includes(d.per) ? d.per : base.per, count: d.count, name: d.name !== false, date: d.date !== false,
+      tally: Object.fromEntries(LEVELS.map(k => [k, num((d.tally || {})[k])])), notes: String(d.notes || '')
+    };
+  } catch (e) { return fresh(); }
+}
+function save() { try { localStorage.setItem(DATA_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ } }
+
+/* ---------- Ticket ---------- */
+const filled = () => state.qs.filter(q => q.text.trim());
+const choices = q => q.type === 'self' ? tr[lang].selfOpts : q.opts.split('\n').map(o => o.trim()).filter(Boolean);
+function ticketHtml() {
+  const qs = filled();
+  const who = (state.name ? `<span>${esc(t('name'))}<i></i></span>` : '') + (state.date ? `<span>${esc(t('date'))}<i></i></span>` : '');
+  return `<article class="ticket"><div class="thead"><strong>${esc(t('ticket'))}</strong><span>${esc(state.topic)}</span></div>${who ? `<div class="who">${who}</div>` : ''}${qs.map((q, i) => {
+    const text = `<p>${qs.length > 1 ? i + 1 + '. ' : ''}${esc(q.text.trim())}</p>`;
+    if (q.type === 'open') return `<div class="tq grow">${text}<div class="lines">${'<i></i>'.repeat(state.per === 1 ? 32 : 16)}</div></div>`;
+    const opts = choices(q).map(o => `<div class="opt">${esc(o)}</div>`).join('');
+    return `<div class="tq">${text}${q.type === 'self' ? `<div class="selfrow">${opts}</div>` : opts}</div>`;
+  }).join('')}</article>`;
+}
+const sheetHtml = n => `<div class="sheet n${state.per}">${ticketHtml().repeat(n)}</div>`;
+const validCount = () => Number.isInteger(state.count) && state.count >= 1 && state.count <= MAX_TICKETS;
+function buildSheets() {
+  let left = validCount() ? state.count : state.per, html = '';
+  for (; left > 0; left -= state.per) html += sheetHtml(Math.min(left, state.per));
+  $('#sheets').innerHTML = html;
+}
+
+/* ---------- Page ---------- */
+function render() {
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  $('#toggleLang').textContent = lang === 'en' ? '한국어' : 'English';
+  $('#toggleLang').lang = lang === 'en' ? 'ko' : 'en';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.aria)));
+  $('#topic').placeholder = t('topicPh'); $('#topic').value = state.topic;
+  $('#notes').placeholder = t('notesPh'); $('#notes').value = state.notes;
+  $(`input[name=per][value="${state.per}"]`).checked = true;
+  $('#count').value = state.count || '';
+  $('#showName').checked = state.name; $('#showDate').checked = state.date;
+  const picked = $('#minutes').value || '3';
+  $('#minutes').innerHTML = [1, 2, 3, 5, 10].map(n => `<option value="${n}">${esc(t('min', {n}))}</option>`).join('');
+  $('#minutes').value = picked;
+  renderTemplates(); renderQuestions(); renderTally(); renderClock(); update();
+}
+function renderTemplates() {
+  $('#tpls').innerHTML = Object.entries(templates[lang]).map(([id, [name, about]]) => `<button type="button" class="tpl" data-tpl="${id}" aria-pressed="${state.tpl === id}">${esc(name)}<small>${esc(about)}</small></button>`).join('');
+}
+function renderQuestions() {
+  const last = state.qs.length - 1;
+  $('#qs').innerHTML = state.qs.map((q, i) => {
+    const n = i + 1, label = key => esc(t(key, {n}));
+    return `<div class="q" data-i="${i}"><div class="qhead"><b><label for="q${i}">${label('question')}</label></b>
+<button type="button" class="icon" data-act="up" aria-label="${label('up')}" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon" data-act="down" aria-label="${label('down')}" ${i < last ? '' : 'disabled'}>↓</button><button type="button" class="icon del" data-act="del" aria-label="${label('del')}" ${last ? '' : 'disabled'}>×</button></div>
+<textarea id="q${i}" data-f="text" maxlength="300" placeholder="${esc(t('qPh'))}">${esc(q.text)}</textarea>
+<div class="qrow"><select class="field" data-f="type" aria-label="${label('type')}">${['open', 'choice', 'self'].map(v => `<option value="${v}" ${q.type === v ? 'selected' : ''}>${esc(t(v))}</option>`).join('')}</select></div>
+${q.type === 'choice' ? `<label class="small">${esc(t('opts'))}<textarea class="opts" data-f="opts" maxlength="400">${esc(q.opts)}</textarea></label>` : ''}</div>`;
+  }).join('');
+  $('#addQ').disabled = state.qs.length >= MAX_Q;
+}
+function update() {
+  const ok = validCount(), any = filled().length > 0;
+  $('#pages').textContent = !any ? t('noQ') : ok ? t('pages', {n: state.count, p: Math.ceil(state.count / state.per)}) : t('badCount', {max: MAX_TICKETS});
+  $('#print').disabled = !ok || !any;
+  $('#show').disabled = !any;
+  $('#scaler').innerHTML = sheetHtml(ok ? Math.min(state.count, state.per) : state.per);
+  const one = $('#scaler .ticket');
+  $('#fit').hidden = one.scrollHeight <= one.clientHeight + 1;
+  scale(); save();
+}
+function scale() {
+  const sheet = $('#scaler .sheet');
+  if (!sheet) return;
+  const room = $('#viewport').clientWidth - 28, k = Math.min(1, room / sheet.offsetWidth);
+  sheet.style.transform = `scale(${k})`;
+  $('#scaler').style.width = sheet.offsetWidth * k + 'px';
+  $('#scaler').style.height = sheet.offsetHeight * k + 'px';
+}
+const counted = () => LEVELS.reduce((sum, k) => sum + state.tally[k], 0);
+const percent = k => counted() ? Math.round(state.tally[k] / counted() * 100) : 0;
+function renderTally() {
+  const focus = document.activeElement && document.activeElement.dataset ? {...document.activeElement.dataset} : {};
+  $('#tallies').innerHTML = LEVELS.map(k => `<div class="tally ${k}"><button type="button" class="add" data-add="${k}" aria-label="${esc(t('addOne', {level: t(k), n: state.tally[k]}))}"><span>${esc(t(k))}</span><strong>${state.tally[k]}</strong><em>${percent(k)}%</em></button><button type="button" class="minus" data-sub="${k}" aria-label="${esc(t('minus', {level: t(k)}))}" ${state.tally[k] ? '' : 'disabled'}>−1</button></div>`).join('');
+  $('#bar').innerHTML = LEVELS.filter(k => state.tally[k]).map(k => `<i class="${k}" style="flex:${state.tally[k]}"></i>`).join('');
+  $('#total').textContent = t('total', {n: counted()});
+  const again = focus.add ? $(`[data-add=${focus.add}]`) : focus.sub ? $(`[data-sub=${focus.sub}]`) : null;
+  if (again) again.focus({preventScroll: true});
+}
+function toast(text) {
+  const el = $('#toast');
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ---------- Results ---------- */
+function resultText() {
+  const lines = [t('ticket') + (state.topic ? ': ' + state.topic : ''), new Date().toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US'), ''];
+  LEVELS.forEach(k => lines.push(`${t(k)}: ${state.tally[k]} (${percent(k)}%)`));
+  lines.push(t('total', {n: counted()}));
+  if (state.notes.trim()) lines.push('', `${t('notes')}: ${state.notes.trim()}`);
+  return lines.join('\n');
+}
+function resultCsv() {
+  // A leading apostrophe stops spreadsheets from running text as a formula.
+  const cell = v => '"' + String(v).replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""') + '"';
+  const rows = [[t('topic'), state.topic], [t('date'), new Date().toLocaleDateString('sv')], [],
+    [t('csvLevel'), t('csvCount'), t('csvPct')], ...LEVELS.map(k => [t(k), state.tally[k], percent(k)]), [t('csvTotal'), counted()], [],
+    ...filled().map((q, i) => [t('question', {n: i + 1}), q.text.trim()]), [t('notes'), state.notes.trim()]];
+  return '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall back below */ }
+  const box = document.createElement('textarea');
+  box.value = text; box.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.append(box); box.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  box.remove();
+  return ok;
+}
+
+/* ---------- Classroom screen and timer ---------- */
+const timer = {left: 180, end: 0, id: 0};
+function renderClock() {
+  const s = Math.max(0, Math.ceil(timer.left));
+  $('#time').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  $('#startTimer').textContent = t(timer.id ? 'pause' : 'start');
+  $('#startTimer').disabled = s === 0;
+  $('#clock').classList.toggle('over', s === 0);
+}
+function stopTimer() {
+  if (timer.id) { clearInterval(timer.id); timer.id = 0; timer.left = Math.max(0, (timer.end - Date.now()) / 1000); }
+}
+function resetTimer() { stopTimer(); timer.left = Number($('#minutes').value) * 60; renderClock(); }
+function tick() {
+  timer.left = (timer.end - Date.now()) / 1000;
+  if (timer.left <= 0) { stopTimer(); timer.left = 0; $('#stageTitle').textContent = t('timeUp'); }
+  renderClock();
+}
+async function openStage() {
+  $('#stageTitle').textContent = state.topic || t('ticket');
+  $('#stageQs').innerHTML = filled().map(q => `<li><span>${esc(q.text.trim())}</span>${q.type === 'open' ? '' : `<div>${choices(q).map(o => `<span>${esc(o)}</span>`).join('')}</div>`}</li>`).join('');
+  resetTimer();
+  // Full screen first, so the dialog opens above it. Some phones do not support it.
+  try { await document.documentElement.requestFullscreen(); } catch (e) { /* show without full screen */ }
+  if (!$('#stage').open) $('#stage').showModal();
+  $('#startTimer').focus();
+}
+
+/* ---------- Events ---------- */
+$('#tpls').addEventListener('click', e => {
+  const b = e.target.closest('[data-tpl]');
+  if (!b) return;
+  if (state.edited && filled().length && !confirm(t('askTpl'))) return;
+  state.tpl = b.dataset.tpl; state.edited = false; state.qs = makeQs(templates[lang][state.tpl][2]);
+  renderTemplates(); renderQuestions(); update();
+  $(`[data-tpl=${state.tpl}]`).focus({preventScroll: true});
+});
+$('#qs').addEventListener('input', e => {
+  const f = e.target.dataset.f;
+  if (!f) return;
+  const q = state.qs[e.target.closest('.q').dataset.i];
+  q[f] = e.target.value; state.edited = true;
+  if (f === 'type') { renderQuestions(); }
+  update();
+});
+$('#qs').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const i = Number(b.closest('.q').dataset.i), act = b.dataset.act;
+  if (act === 'del') state.qs.splice(i, 1);
+  else { const j = act === 'up' ? i - 1 : i + 1; [state.qs[i], state.qs[j]] = [state.qs[j], state.qs[i]]; }
+  state.edited = true; renderQuestions(); update();
+  const to = $('#q' + Math.min(act === 'up' ? i - 1 : act === 'down' ? i + 1 : i, state.qs.length - 1));
+  if (to) to.focus({preventScroll: true});
+});
+$('#addQ').addEventListener('click', () => {
+  state.qs.push({type: 'open', text: '', opts: ''}); state.edited = true;
+  renderQuestions(); update(); $('#q' + (state.qs.length - 1)).focus();
+});
+$('#topic').addEventListener('input', e => { state.topic = e.target.value; update(); });
+$('#notes').addEventListener('input', e => { state.notes = e.target.value; save(); });
+document.querySelectorAll('input[name=per]').forEach(r => r.addEventListener('change', () => { state.per = Number(r.value); update(); }));
+$('#count').addEventListener('input', e => { state.count = Number(e.target.value); update(); });
+$('#showName').addEventListener('change', e => { state.name = e.target.checked; update(); });
+$('#showDate').addEventListener('change', e => { state.date = e.target.checked; update(); });
+$('#tallies').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.add) state.tally[b.dataset.add]++;
+  else state.tally[b.dataset.sub] = Math.max(0, state.tally[b.dataset.sub] - 1);
+  renderTally(); save();
+});
+$('#clearTally').addEventListener('click', () => {
+  if (!counted() || !confirm(t('askTally'))) return;
+  LEVELS.forEach(k => { state.tally[k] = 0; }); renderTally(); save(); toast(t('tallyCleared'));
+});
+$('#copy').addEventListener('click', async () => toast(t(!counted() ? 'nothing' : await copyText(resultText()) ? 'copied' : 'copyFail')));
+$('#csv').addEventListener('click', () => {
+  if (!counted()) { toast(t('nothing')); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([resultCsv()], {type: 'text/csv;charset=utf-8'}));
+  a.download = `${t('file')}-${new Date().toLocaleDateString('sv')}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(t('saved'));
+});
+const inUse = () => state.edited || state.topic || state.notes || counted();
+$('#sample').addEventListener('click', () => {
+  if (inUse() && !confirm(t('askSample'))) return;
+  state = fresh();
+  state.tpl = ''; state.topic = samples[lang].topic; state.qs = makeQs(samples[lang].qs);
+  render(); toast(t('loaded'));
+});
+$('#reset').addEventListener('click', () => {
+  if (inUse() && !confirm(t('askReset'))) return;
+  state = fresh(); render(); toast(t('cleared'));
+});
+$('#print').addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', buildSheets);
+window.addEventListener('afterprint', () => { $('#sheets').innerHTML = ''; });
+window.addEventListener('resize', scale);
+$('#show').addEventListener('click', openStage);
+$('#closeStage').addEventListener('click', () => $('#stage').close());
+$('#stage').addEventListener('close', () => { stopTimer(); if (document.fullscreenElement) document.exitFullscreen(); $('#show').focus(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#stage').open) $('#stage').close(); });
+$('#minutes').addEventListener('change', resetTimer);
+$('#resetTimer').addEventListener('click', () => { resetTimer(); $('#stageTitle').textContent = state.topic || t('ticket'); });
+$('#startTimer').addEventListener('click', () => {
+  if (timer.id) stopTimer();
+  else { timer.end = Date.now() + timer.left * 1000; timer.id = setInterval(tick, 200); }
+  renderClock();
+});
+$('#toggleLang').addEventListener('click', () => {
+  lang = lang === 'en' ? 'ko' : 'en';
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage unavailable */ }
+  // Untouched templates switch language. Edited questions stay as written.
+  if (state.tpl && !state.edited) state.qs = makeQs(templates[lang][state.tpl][2]);
+  render();
+});
+try { if (localStorage.getItem(LANG_KEY) === 'ko') lang = 'ko'; } catch (e) { /* storage unavailable */ }
+state = load();
+render();
+</script>
+</body>
+</html>

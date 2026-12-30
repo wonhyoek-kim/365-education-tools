@@ -4,6 +4,22 @@ A growing collection of free, practical tools for teaching, learning, and school
 
 Try the tools: <https://wonhyoek-kim.github.io/365-education-tools/>
 
+## Day 003: Exit Ticket Builder
+
+Make a short exit ticket for the last few minutes of class, then record what the answers show. The interface opens in English and can be switched to Korean.
+
+- Start from a template such as Quick check, 3-2-1, or Muddiest point, or write your own questions (up to four).
+- Use written answers, answer choices, or a self-rating.
+- Print one, two, or four tickets per page, or save them as PDF. The layout fits both US Letter and A4.
+- Show the questions on the classroom screen with a timer.
+- Tally the tickets as Got it, Almost, or Reteach, add a plan for the next lesson, and copy the results or download a CSV file.
+
+Open [`apps/day-003/index.html`](apps/day-003/index.html) directly in a browser.
+
+**Privacy.** The questions, tally, and notes are saved in `localStorage` on this device so they are still there after class. They are not uploaded, and Reset deletes them. Student names are not needed, so do not enter them in the notes.
+
+**Limits.** Students cannot answer online. The teacher reads the paper tickets or a show of hands and enters the counts. The tool does not grade answers.
+
 ## Day 002: Smart Student Group Maker
 
 Paste a class list and make balanced random groups. The interface opens in English and can be switched to Korean.
@@ -37,8 +53,10 @@ The app saves the current rubric in browser `localStorage` on this device. Do no
 ├── apps/
 │   ├── day-001/
 │   │   └── index.html         # Standalone rubric builder
-│   └── day-002/
-│       └── index.html         # Standalone student group maker
+│   ├── day-002/
+│   │   └── index.html         # Standalone student group maker
+│   └── day-003/
+│       └── index.html         # Standalone exit ticket builder
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md
@@ -53,7 +71,7 @@ The app saves the current rubric in browser `localStorage` on this device. Do no
 
 ## Roadmap
 
-The planned topics for Days 003–031 are listed on the [project hub](index.html). Topics may change after classroom use and review.
+The planned topics for Days 004–031 are listed on the [project hub](index.html). Topics may change after classroom use and review.
 
 ## Author
 

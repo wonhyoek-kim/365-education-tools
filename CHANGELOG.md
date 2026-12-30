@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0] - 2026-12-30
+
+### Added
+- Day 003: Exit Ticket Builder, a standalone tool in English and Korean.
+- Six templates, editable questions, and three answer types.
+- Print/PDF layouts with one, two, or four tickets per page, and a warning when text does not fit.
+- Classroom screen view with a timer.
+- Got it / Almost / Reteach tally with notes, copy, and CSV download.
+
+### Changed
+- The project hub lists Day 003, and the planned topics now start at Day 004.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
