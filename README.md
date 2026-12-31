@@ -4,6 +4,22 @@ A growing collection of free, practical tools for teaching, learning, and school
 
 Try the tools: <https://wonhyoek-kim.github.io/365-education-tools/>
 
+## Day 004: Group Role Card Maker
+
+Make printable role cards for group work, then rotate the roles so that students take turns. The interface opens in English and can be switched to Korean.
+
+- Start from a role set for discussion, projects, lab work, reading circles, or problem solving, or write your own roles (up to six).
+- Edit each role's name, tasks, and a sentence students can say.
+- Print four large or eight small cards per page, or save them as PDF. The layout fits both US Letter and A4.
+- Add a rotation chart that shows who takes which role in each round.
+- Show the roles on the classroom screen and move to the next round with one button.
+
+Open [`apps/day-004/index.html`](apps/day-004/index.html) directly in a browser.
+
+**Privacy.** The roles and page settings are saved in `localStorage` on this device. They are not uploaded, and Reset deletes them. Students are shown as numbers, so names are not needed.
+
+**Limits.** The rotation assumes that each group has as many students as there are roles. In a smaller group, one student takes two roles. In a larger group, students share a role. The tool does not assign students to groups; Day 002 can do that.
+
 ## Day 003: Exit Ticket Builder
 
 Make a short exit ticket for the last few minutes of class, then record what the answers show. The interface opens in English and can be switched to Korean.
@@ -55,8 +71,10 @@ The app saves the current rubric in browser `localStorage` on this device. Do no
 │   │   └── index.html         # Standalone rubric builder
 │   ├── day-002/
 │   │   └── index.html         # Standalone student group maker
-│   └── day-003/
-│       └── index.html         # Standalone exit ticket builder
+│   ├── day-003/
+│   │   └── index.html         # Standalone exit ticket builder
+│   └── day-004/
+│       └── index.html         # Standalone group role card maker
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md
@@ -71,7 +89,7 @@ The app saves the current rubric in browser `localStorage` on this device. Do no
 
 ## Roadmap
 
-The planned topics for Days 004–031 are listed on the [project hub](index.html). Topics may change after classroom use and review.
+The planned topics for Days 005–031 are listed on the [project hub](index.html). Topics may change after classroom use and review.
 
 ## Author
 

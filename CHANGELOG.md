@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0] - 2026-12-31
+
+### Added
+- Day 004: Group Role Card Maker, a standalone tool in English and Korean.
+- Five role sets and a blank set, with editable names, tasks, and sentences to say.
+- Print/PDF layouts with four or eight cards per page, an optional rotation chart, and a warning when text does not fit.
+- Classroom screen view that rotates the roles each round.
+
+### Changed
+- The project hub lists Day 004, and the planned topics now start at Day 005.
+
 ## [0.3.1] - 2026-12-30
 
 ### Fixed
