@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Make role cards for group work. Pick a role set, edit it, print the cards, and rotate roles on the classroom screen. Free, no sign-up.">
+<meta name="theme-color" content="#f5f6f2">
+<title>Group Role Card Maker · Day 004</title>
+<style>
+:root{--ink:#202820;--muted:#5d6a61;--paper:#f5f6f2;--card:#fff;--line:#dce2da;--green:#235f46;--lime:#d8ed8c;--red:#a83f36;--shadow:0 14px 38px #23352a10}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:lang(ko){word-break:keep-all}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #86a88e;outline-offset:2px}
+.wrap{max-width:1420px;margin:auto;padding:0 26px}
+.top{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.brand{font-size:13px;font-weight:850;letter-spacing:.06em}
+.brand a{color:var(--green);text-decoration:none}
+.btn{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:10px;font-weight:750}
+.btn:hover:not(:disabled){border-color:#9eafa2}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{color:var(--red)}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.intro{padding:34px 0 25px}
+.kicker{font-size:11px;letter-spacing:.13em;color:var(--green);font-weight:900}
+.titleline{display:flex;justify-content:space-between;gap:20px;align-items:end}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.05em;margin:9px 0 7px}
+.subtitle{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:minmax(330px,480px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel h2{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+textarea,.field{width:100%;border:1px solid var(--line);border-radius:10px;background:#f7f8f5;padding:10px 12px;font-size:16px}
+textarea{min-height:190px;resize:vertical;line-height:1.5}
+textarea:focus,.field:focus{background:#fff;border-color:#86a88e}
+.stack{display:block;font-weight:700;margin:0 0 12px}
+.stack .field{margin-top:5px;font-weight:400}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+.tpl{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;font-weight:750}
+.tpl small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+.tpl[aria-pressed=true]{border-color:var(--green);background:#edf3ea}
+.q{border-top:1px solid var(--line);padding:13px 0}
+.q:first-child{border-top:0;padding-top:4px}
+.qhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.qhead b{flex:1}
+.q textarea{min-height:66px}
+.icon{border:1px solid var(--line);background:#fff;border-radius:9px;min-width:38px;height:38px;font-weight:800;color:#4e5d52}
+.icon.del:hover{color:var(--red)}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;font-weight:700}
+.checks label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0}
+.checks input{accent-color:var(--green);width:18px;height:18px}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 12px;border:0;padding:0}
+.seg label{border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:700;display:flex;gap:7px;align-items:center;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--green);background:#edf3ea}
+.seg input{accent-color:var(--green)}
+.row{display:grid;grid-template-columns:1fr 104px;gap:10px;align-items:center;margin-bottom:10px;font-weight:700}
+.info{background:#e9eee6;border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.resulthead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.resulthead h2{font-size:20px;margin:0}
+.warn{background:#fbf3dc;border-radius:10px;padding:9px 12px;font-size:13px;margin:10px 0 0;overflow-wrap:anywhere}
+.q textarea{min-height:88px}
+.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.f .field,.f textarea{color:var(--ink);margin-top:3px}
+.badge{flex:none;display:inline-grid;place-items:center;width:1.75em;height:1.75em;border-radius:50%;background:var(--c);color:#fff;font-weight:850}
+.c1{--c:#235f46}.c2{--c:#2b5c8a}.c3{--c:#a34a18}.c4{--c:#6a4a8c}.c5{--c:#a03a4a}.c6{--c:#1c6670}
+.viewport{background:#dfe5dc;border-radius:12px;padding:14px;overflow:hidden}
+.scaler{margin:auto;overflow:hidden;background:#fff;box-shadow:0 6px 20px #23352a22}
+.scaler .sheet{transform-origin:0 0}
+/* Printed page: the usable area fits both A4 and US Letter with 10 mm margins. */
+.sheet{width:186mm;height:255mm;background:#fff;color:#111;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sheet.n4,.sheet.n8{display:grid;grid-template-columns:1fr 1fr}
+.n4{grid-template-rows:repeat(2,1fr)}.n8{grid-template-rows:repeat(4,1fr)}
+.card{min-width:0;min-height:0;overflow:hidden;border:1px dashed #888;margin:0 -1px -1px 0;padding:6mm;display:flex;flex-direction:column;gap:3.5mm;font-size:17pt;line-height:1.3;overflow-wrap:anywhere}
+.n8 .card{font-size:11.5pt;padding:3.5mm 4mm;gap:1.8mm;line-height:1.28}
+.card>*{flex:none}
+.chead{display:flex;align-items:center;gap:.5em;border-bottom:3px solid var(--c);padding-bottom:.4em}
+.chead strong{flex:1;font-size:1.32em;line-height:1.12;letter-spacing:-.02em;min-width:0}
+.chead small{font-size:.86em;font-weight:700;white-space:nowrap}
+.card ul{margin:0;padding-left:1.1em}
+.card li+li{margin-top:.28em}
+.say{margin-top:auto!important;border-left:4px solid var(--c);padding-left:.6em}
+.say b{display:block;font-size:.8em}
+.say span{font-style:italic}
+:lang(ko) .say span{font-style:normal}
+.chart{padding:4mm 0}
+.chart h3{font-size:20pt;margin:0 0 2mm}
+.chart p{margin:0 0 5mm;font-size:12pt}
+.rot{width:100%;border-collapse:collapse;table-layout:fixed}
+.rot th,.rot td{border:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.rot thead th{background:#edf3ea}
+.rot td b{color:var(--c)}
+.sheet .rot th,.sheet .rot td{border-color:#777;font-size:12pt;padding:3.5mm 2mm}
+.sheet .rot.many th,.sheet .rot.many td{font-size:10pt;padding:3.5mm 1.4mm}
+.scroll{overflow-x:auto}
+.scroll .rot{min-width:520px;font-size:14px}
+#sheets{display:none}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#10271c;color:#fff}
+.stage{min-height:100%;display:flex;flex-direction:column;padding:clamp(16px,3vw,44px)}
+.stagehead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.stagehead h2{margin:0;font-size:clamp(26px,3.4vw,54px);letter-spacing:-.03em;color:var(--lime)}
+.dark{background:#ffffff18;border:1px solid #ffffff45;color:#fff;border-radius:10px;padding:10px 15px;font-weight:750}
+.tiles{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(250px,30vw)),1fr));gap:clamp(10px,1.5vw,24px);margin:clamp(14px,2.4vw,34px) 0;padding:0;list-style:none}
+@media(min-width:560px){.tiles.two{grid-template-columns:1fr 1fr}}
+.tile{background:#fff;color:var(--ink);border-radius:18px;border-top:12px solid var(--c);padding:clamp(14px,1.7vw,28px);overflow-wrap:anywhere}
+.tile span{font-size:clamp(16px,1.6vw,26px);font-weight:750;color:#4e5d52}
+.tile strong{display:block;font-size:clamp(25px,2.9vw,48px);line-height:1.1;letter-spacing:-.03em;color:var(--c);margin:.12em 0 .3em}
+.tile p{margin:0;font-size:clamp(16px,1.5vw,25px);line-height:1.35}
+.stagefoot{margin:0;color:#d1dfd5;font-size:clamp(14px,1.2vw,20px)}
+.footnote{margin:10px 0 40px;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#203d2d;color:#fff;border-radius:9px;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:5}
+.toast.show{opacity:1}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.wrap{padding:0 15px}.titleline{align-items:start;flex-direction:column}.result .actions .btn{flex:1 1 40%}}
+@media(max-width:480px){.brand .long{display:none}.panel{padding:15px}}
+@media print{
+@page{margin:10mm}
+body{background:#fff}
+.wrap,.toast,dialog{display:none!important}
+#sheets{display:block}
+#sheets .sheet{break-after:page;break-inside:avoid;margin:auto}
+#sheets .sheet:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><a href="../../index.html">← 365 · EDUCATION INNOVATION</a> <span class="long">/ DAY 004</span></div>
+  <button class="btn" id="toggleLang" type="button">한국어</button>
+</header>
+<main>
+  <section class="intro">
+    <div class="kicker" data-t="kicker"></div>
+    <div class="titleline">
+      <div><h1 data-t="title">Group Role Card Maker</h1><p class="subtitle" data-t="subtitle"></p></div>
+      <div class="actions"><button class="btn danger" id="reset" type="button" data-t="reset"></button></div>
+    </div>
+  </section>
+  <div class="layout">
+    <div class="setup">
+      <section class="panel">
+        <h2 data-t="step1"></h2>
+        <div class="tpls" id="tpls" role="group" data-aria="step1"></div>
+      </section>
+      <section class="panel">
+        <h2 data-t="step2"></h2>
+        <p class="hint" data-t="editHint"></p>
+        <div id="roles"></div>
+        <button class="btn" id="addRole" type="button" data-t="addRole"></button>
+      </section>
+      <section class="panel">
+        <h2 data-t="step3"></h2>
+        <fieldset class="seg" data-aria="perPage">
+          <label><input type="radio" name="per" value="4"><span data-t="per4"></span></label>
+          <label><input type="radio" name="per" value="8"><span data-t="per8"></span></label>
+        </fieldset>
+        <div class="row"><label for="groups" data-t="howMany"></label><input class="field" id="groups" type="number" inputmode="numeric" min="1" max="20" step="1"></div>
+        <div class="checks">
+          <label><input type="checkbox" id="showGroup"><span data-t="groupNo"></span></label>
+          <label><input type="checkbox" id="addChart"><span data-t="chartPage"></span></label>
+        </div>
+        <p class="info" id="pages" role="status"></p>
+      </section>
+    </div>
+    <div class="result">
+      <section class="panel">
+        <div class="resulthead">
+          <h2 data-t="preview"></h2>
+          <div class="actions"><button class="btn primary" id="print" type="button" data-t="print"></button></div>
+        </div>
+        <p class="warn" id="fit" role="status" style="margin:0 0 12px" hidden></p>
+        <div class="viewport" id="viewport"><div class="scaler" id="scaler"></div></div>
+      </section>
+      <section class="panel" id="rotation">
+        <div class="resulthead">
+          <h2 data-t="step4"></h2>
+          <div class="actions"><button class="btn primary" id="show" type="button" data-t="show"></button></div>
+        </div>
+        <p class="hint" data-t="rotHint"></p>
+        <div class="scroll" id="chart" tabindex="0" role="region" data-aria="step4"></div>
+        <p class="hint" style="margin:12px 0 0" data-t="sizeHint"></p>
+      </section>
+    </div>
+  </div>
+  <p class="footnote" data-t="privacy"></p>
+</main>
+</div>
+<div id="sheets" aria-hidden="true"></div>
+<dialog id="stage" aria-labelledby="stageTitle">
+  <div class="stage">
+    <div class="stagehead">
+      <h2 id="stageTitle" aria-live="polite"></h2>
+      <div class="actions">
+        <button class="dark" id="prev" type="button" data-t="prev"></button>
+        <button class="dark" id="next" type="button" data-t="next"></button>
+        <button class="dark" id="closeStage" type="button" data-t="close"></button>
+      </div>
+    </div>
+    <ol class="tiles" id="tiles"></ol>
+    <p class="stagefoot" data-t="findNumber"></p>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const LANG_KEY = 'edu365-lang', DATA_KEY = 'edu365-day004', MAX_ROLES = 6, MAX_GROUPS = 20;
+
+const tr = {
+  en: {
+    kicker: 'GROUP WORK · DAY 004', title: 'Group Role Card Maker', docTitle: 'Group Role Card Maker · Day 004',
+    subtitle: 'Give every group member a clear job, then take turns.', reset: 'Reset',
+    step1: '1. Pick a role set', step2: '2. Edit the roles', editHint: 'Two or three short tasks per role work best.',
+    role: 'Role {n}', name: 'Role name', namePh: 'e.g., Timekeeper', tasks: 'Tasks, one per line', say: 'A sentence to say (optional)',
+    up: 'Move role {n} up', down: 'Move role {n} down', del: 'Delete role {n}', addRole: '+ Add a role',
+    step3: '3. Set up the page', perPage: 'Cards per page', per4: '4 large cards', per8: '8 small cards',
+    howMany: 'How many groups?', groupNo: 'Group numbers', chartPage: 'Rotation chart page',
+    pages: 'Cards: {n} · Pages: {p}', badCount: 'Enter a whole number of groups from 1 to {max}.', noRole: 'Name at least one role first.',
+    preview: 'Page preview', print: 'Print / Save as PDF', fit: 'Some text doesn’t fit on this card: {names}. Use large cards or shorten the text.',
+    group: 'Group {n}', sayLabel: 'You can say',
+    step4: '4. Rotate the roles', show: 'Show on screen', rotHint: 'Number the students in each group. They change roles every round.',
+    sizeHint: 'Group too small? One student takes two roles. Group too large? Two students share a role.',
+    chartTitle: 'Role rotation', chartHint: 'Find your number, then read across.', round: 'Round {n}', student: 'Student {n}',
+    roundOf: 'Round {n} of {max}', prev: 'Back', next: 'Next round', close: 'Close', findNumber: 'Find your number to see your role for this round.',
+    privacy: 'Your roles and settings are saved only in this browser on this device. Nothing is uploaded. Reset deletes them. Student names are not needed.',
+    askTpl: 'Replace your roles with this set?', askReset: 'Delete your roles and settings?', cleared: 'Everything was reset.'
+  },
+  ko: {
+    kicker: '모둠 활동 · DAY 004', title: '모둠 역할 카드 생성기', docTitle: '모둠 역할 카드 생성기 · Day 004',
+    subtitle: '모둠원 모두에게 분명한 역할을 주고, 돌아가며 맡게 하세요.', reset: '초기화',
+    step1: '1. 역할 세트 고르기', step2: '2. 역할 다듬기', editHint: '역할마다 할 일을 짧게 2~3개만 적는 것이 좋습니다.',
+    role: '역할 {n}', name: '역할 이름', namePh: '예: 시간 지킴이', tasks: '할 일 (한 줄에 하나씩)', say: '이렇게 말해요 (선택)',
+    up: '역할 {n} 위로 이동', down: '역할 {n} 아래로 이동', del: '역할 {n} 삭제', addRole: '+ 역할 추가',
+    step3: '3. 인쇄 설정', perPage: '한 쪽에 넣을 카드 수', per4: '큰 카드 4장', per8: '작은 카드 8장',
+    howMany: '모둠은 몇 개인가요?', groupNo: '모둠 번호 표시', chartPage: '역할 순환표 추가',
+    pages: '카드 {n}장 · 인쇄 {p}쪽', badCount: '모둠 수를 1부터 {max}까지의 정수로 입력하세요.', noRole: '역할 이름을 하나 이상 입력하세요.',
+    preview: '인쇄 미리보기', print: '인쇄 / PDF 저장', fit: '글이 카드 안에 다 들어가지 않습니다: {names}. 큰 카드로 바꾸거나 글을 줄이세요.',
+    group: '{n}모둠', sayLabel: '이렇게 말해요',
+    step4: '4. 역할 돌아가며 맡기', show: '화면에 크게 띄우기', rotHint: '모둠 안에서 번호를 정하세요. 라운드마다 역할이 바뀝니다.',
+    sizeHint: '모둠원이 적으면 한 명이 두 역할을 맡고, 많으면 두 명이 한 역할을 함께 맡으세요.',
+    chartTitle: '역할 순환표', chartHint: '내 번호를 찾아 옆으로 읽으세요.', round: '{n}라운드', student: '{n}번',
+    roundOf: '{n}라운드 / 전체 {max}라운드', prev: '이전', next: '다음 라운드', close: '닫기', findNumber: '내 번호를 찾아 이번 라운드의 역할을 확인하세요.',
+    privacy: '역할과 설정은 이 기기의 브라우저에만 저장되며 외부로 전송되지 않습니다. 초기화하면 삭제됩니다. 학생 이름은 필요하지 않습니다.',
+    askTpl: '지금 역할을 이 세트로 바꿀까요?', askReset: '역할과 설정을 모두 삭제할까요?', cleared: '모두 초기화했습니다.'
+  }
+};
+
+// Each set: [title, description, roles]. Each role: [name, tasks, sentence]
+const sets = {
+  en: {
+    discussion: ['Discussion', 'Talk, listen, and share', [
+      ['Facilitator', 'Read the question aloud\nInvite everyone to speak\nKeep the group on topic', 'What do you think, and why?'],
+      ['Recorder', 'Write down the main ideas\nCheck that the notes are right', 'Did I write your idea correctly?'],
+      ['Timekeeper', 'Watch the time\nTell the group when to move on', 'We have two minutes left.'],
+      ['Reporter', 'Sum up the discussion\nShare the group’s ideas with the class', 'Our group thinks that …']]],
+    project: ['Project', 'Plan, make, and check', [
+      ['Project Manager', 'Go over the plan\nCheck who is doing what', 'What is our next step?'],
+      ['Researcher', 'Find useful information\nWrite down each source', 'I found this in …'],
+      ['Designer', 'Sketch the group’s ideas\nPut the final product together', 'Which version is clearer?'],
+      ['Quality Checker', 'Compare the work with the criteria\nSuggest fixes before the deadline', 'Does this meet the criteria?']]],
+    lab: ['Lab work', 'Investigate safely', [
+      ['Lead Investigator', 'Read each step aloud\nCheck that the group follows the steps', 'The next step is …'],
+      ['Materials Manager', 'Collect and return equipment\nKeep the table organized', 'Do we have everything we need?'],
+      ['Data Recorder', 'Record measurements and units\nNote anything unexpected', 'Can we measure that again?'],
+      ['Safety Monitor', 'Go over the safety rules first\nTell the teacher about any problem', 'Stop. Let’s check if this is safe.']]],
+    reading: ['Reading circle', 'Read and discuss a text', [
+      ['Discussion Leader', 'Prepare two or three questions\nMake sure everyone takes part', 'What part stood out to you?'],
+      ['Summarizer', 'Retell the main points\nKeep the summary short', 'This part was mainly about …'],
+      ['Word Finder', 'Choose important words\nExplain them with the text', 'In this sentence, the word means …'],
+      ['Connector', 'Link the text to life or other texts\nExplain the connection', 'This reminds me of …']]],
+    solving: ['Problem solving', 'Work through a problem', [
+      ['Reader', 'Read the problem aloud\nPoint out what we need to find', 'The problem is asking …'],
+      ['Planner', 'Suggest a strategy\nAsk for other ways to solve it', 'We could start by …'],
+      ['Solver', 'Write out each step\nExplain the steps aloud', 'I did this because …'],
+      ['Checker', 'Check the steps and the answer\nAsk if the answer makes sense', 'How do we know this is right?']]],
+    blank: ['Blank', 'Write your own roles', [['', '', ''], ['', '', '']]]
+  },
+  ko: {
+    discussion: ['토의·토론', '말하고 듣고 나누기', [
+      ['이끎이', '질문을 소리 내어 읽기\n모두 말할 수 있게 권하기\n주제에서 벗어나지 않게 돕기', '너는 어떻게 생각해? 이유는?'],
+      ['기록이', '중요한 의견 적기\n적은 내용이 맞는지 확인하기', '네 의견을 이렇게 적으면 될까?'],
+      ['시간 지킴이', '남은 시간 확인하기\n다음으로 넘어갈 때 알리기', '2분 남았어.'],
+      ['발표자', '나눈 이야기 정리하기\n모둠 의견을 반 전체에 발표하기', '우리 모둠의 의견은 …']]],
+    project: ['프로젝트', '계획하고 만들고 점검하기', [
+      ['프로젝트 관리자', '계획 다시 확인하기\n누가 무엇을 하는지 챙기기', '다음에 할 일이 뭐지?'],
+      ['자료 조사원', '필요한 자료 찾기\n자료마다 출처 적기', '이 자료는 …에서 찾았어.'],
+      ['디자이너', '모둠의 생각을 그림으로 나타내기\n결과물 완성하기', '어느 쪽이 더 이해하기 쉬워?'],
+      ['품질 점검원', '평가 기준과 비교하기\n마감 전에 고칠 점 제안하기', '이 부분이 기준에 맞을까?']]],
+    lab: ['실험', '안전하게 탐구하기', [
+      ['실험 진행자', '실험 순서를 소리 내어 읽기\n순서대로 하는지 확인하기', '다음 순서는 …'],
+      ['준비물 담당', '도구 가져오고 반납하기\n실험대 정돈하기', '필요한 게 다 있나?'],
+      ['측정 기록원', '측정값과 단위 적기\n예상과 다른 점 적기', '한 번 더 재 볼까?'],
+      ['안전 담당', '시작 전에 안전 수칙 확인하기\n문제가 생기면 선생님께 알리기', '잠깐, 안전한지 확인하자.']]],
+    reading: ['독서 모임', '함께 읽고 이야기하기', [
+      ['토의 이끎이', '질문 두세 개 준비하기\n모두 참여하도록 돕기', '어떤 부분이 기억에 남아?'],
+      ['요약이', '중심 내용 다시 말하기\n짧게 정리하기', '이 부분은 주로 …에 관한 내용이야.'],
+      ['낱말 찾기', '중요한 낱말 고르기\n글 속에서 뜻 설명하기', '이 문장에서 이 낱말은 …라는 뜻이야.'],
+      ['연결이', '글을 생활이나 다른 글과 잇기\n어떻게 이어지는지 설명하기', '이 부분을 읽으니 …이 떠올라.']]],
+    solving: ['문제 해결', '문제를 함께 풀기', [
+      ['문제 읽기', '문제를 소리 내어 읽기\n구해야 할 것 짚어 주기', '이 문제가 묻는 것은 …'],
+      ['계획 세우기', '풀이 방법 제안하기\n다른 방법도 물어보기', '먼저 …부터 해 보면 어떨까?'],
+      ['풀이하기', '풀이 과정 차례대로 쓰기\n과정을 말로 설명하기', '이렇게 한 이유는 …'],
+      ['검토하기', '풀이 과정과 답 확인하기\n답이 말이 되는지 묻기', '이 답이 맞는지 어떻게 알 수 있을까?']]],
+    blank: ['빈 양식', '역할을 직접 작성', [['', '', ''], ['', '', '']]]
+  }
+};
+
+const $ = s => document.querySelector(s);
+const t = (key, p = {}) => String(tr[lang][key]).replace(/\{(\w+)\}/g, (_, k) => p[k]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const makeRoles = list => list.map(([name, tasks, say]) => ({name, tasks, say}));
+const fresh = () => ({set: 'discussion', edited: false, roles: makeRoles(sets[lang].discussion[2]), per: 4, groups: 7, group: true, chart: true});
+
+let lang = 'en', state, round = 0;
+
+/* ---------- Saving on this device ---------- */
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DATA_KEY));
+    if (!d || !Array.isArray(d.roles) || !d.roles.length) return fresh();
+    const text = (v, max) => String(v || '').slice(0, max);
+    return {
+      set: Object.hasOwn(sets.en, d.set) ? d.set : 'blank', edited: !!d.edited,
+      roles: d.roles.slice(0, MAX_ROLES).map(r => ({name: text(r.name, 40), tasks: text(r.tasks, 300), say: text(r.say, 120)})),
+      per: d.per === 8 ? 8 : 4, groups: d.groups, group: d.group !== false, chart: d.chart !== false
+    };
+  } catch (e) { return fresh(); }
+}
+function save() { try { localStorage.setItem(DATA_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ } }
+
+/* ---------- Cards and rotation ---------- */
+const named = () => state.roles.filter(r => r.name.trim());
+const taskList = r => r.tasks.split('\n').map(x => x.trim()).filter(Boolean);
+const validGroups = () => Number.isInteger(state.groups) && state.groups >= 1 && state.groups <= MAX_GROUPS;
+const hasChart = () => state.chart && named().length > 1;
+// Student s has role (s + r) in round r, so nobody repeats a role until every role is used.
+const roleAt = (s, r) => (s + r) % named().length;
+
+function cardHtml(r, i, g) {
+  const tasks = taskList(r);
+  return `<article class="card c${i + 1}"><div class="chead"><span class="badge">${i + 1}</span><strong>${esc(r.name.trim())}</strong>${state.group ? `<small>${esc(t('group', {n: g}))}</small>` : ''}</div>${tasks.length ? `<ul>${tasks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${r.say.trim() ? `<div class="say"><b>${esc(t('sayLabel'))}</b><span>“${esc(r.say.trim())}”</span></div>` : ''}</article>`;
+}
+function chartHtml() {
+  const roles = named(), all = roles.map((_, i) => i);
+  return `<table class="rot${all.length > 4 ? ' many' : ''}"><thead><tr><td></td>${all.map(r => `<th scope="col">${esc(t('round', {n: r + 1}))}</th>`).join('')}</tr></thead><tbody>${all.map(s => `<tr><th scope="row">${esc(t('student', {n: s + 1}))}</th>${all.map(r => { const k = roleAt(s, r); return `<td class="c${k + 1}"><b>${esc(roles[k].name.trim())}</b></td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function pagesHtml(limit = Infinity) {
+  const cards = [], roles = named(), groups = validGroups() ? state.groups : 1;
+  for (let g = 1; g <= groups; g++) roles.forEach((r, i) => cards.push(cardHtml(r, i, g)));
+  const pages = [];
+  for (let i = 0; i < cards.length && pages.length < limit; i += state.per) pages.push(`<div class="sheet n${state.per}">${cards.slice(i, i + state.per).join('')}</div>`);
+  return pages;
+}
+function buildSheets() {
+  const pages = pagesHtml();
+  if (hasChart()) pages.push(`<div class="sheet chart"><h3>${esc(t('chartTitle'))}</h3><p>${esc(t('chartHint'))}</p>${chartHtml()}</div>`);
+  $('#sheets').innerHTML = pages.join('');
+}
+
+/* ---------- Page ---------- */
+function render() {
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  $('#toggleLang').textContent = lang === 'en' ? '한국어' : 'English';
+  $('#toggleLang').lang = lang === 'en' ? 'ko' : 'en';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.aria)));
+  $(`input[name=per][value="${state.per}"]`).checked = true;
+  $('#groups').value = state.groups || '';
+  $('#showGroup').checked = state.group; $('#addChart').checked = state.chart;
+  renderSets(); renderRoles(); update();
+}
+function renderSets() {
+  $('#tpls').innerHTML = Object.entries(sets[lang]).map(([id, [name, about]]) => `<button type="button" class="tpl" data-set="${id}" aria-pressed="${state.set === id}">${esc(name)}<small>${esc(about)}</small></button>`).join('');
+}
+function renderRoles() {
+  const last = state.roles.length - 1;
+  $('#roles').innerHTML = state.roles.map((r, i) => {
+    const n = i + 1, label = key => esc(t(key, {n}));
+    return `<div class="q" data-i="${i}" role="group" aria-label="${label('role')}"><div class="qhead"><b>${label('role')}</b>
+<button type="button" class="icon" data-act="up" aria-label="${label('up')}" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon" data-act="down" aria-label="${label('down')}" ${i < last ? '' : 'disabled'}>↓</button><button type="button" class="icon del" data-act="del" aria-label="${label('del')}" ${last ? '' : 'disabled'}>×</button></div>
+<label class="f">${label('name')}<input class="field" id="r${i}" data-f="name" maxlength="40" autocomplete="off" placeholder="${label('namePh')}" value="${esc(r.name)}"></label>
+<label class="f">${label('tasks')}<textarea data-f="tasks" maxlength="300">${esc(r.tasks)}</textarea></label>
+<label class="f">${label('say')}<input class="field" data-f="say" maxlength="120" autocomplete="off" value="${esc(r.say)}"></label></div>`;
+  }).join('');
+  $('#addRole').disabled = state.roles.length >= MAX_ROLES;
+}
+function update() {
+  const ok = validGroups(), roles = named(), any = roles.length > 0, cards = roles.length * state.groups;
+  $('#pages').textContent = !any ? t('noRole') : ok ? t('pages', {n: cards, p: Math.ceil(cards / state.per) + (hasChart() ? 1 : 0)}) : t('badCount', {max: MAX_GROUPS});
+  $('#print').disabled = !ok || !any;
+  $('#show').disabled = roles.length < 2;
+  $('#rotation').hidden = roles.length < 2;
+  $('#chart').innerHTML = roles.length > 1 ? chartHtml() : '';
+  checkFit(roles);
+  $('#scaler').innerHTML = pagesHtml(1)[0] || `<div class="sheet n${state.per}"></div>`;
+  scale(); save();
+}
+// Every role is measured, including roles that are not on the first page.
+function checkFit(roles) {
+  const tooLong = [];
+  for (let i = 0; i < roles.length; i += state.per) {
+    $('#scaler').innerHTML = `<div class="sheet n${state.per}">${roles.slice(i, i + state.per).map((r, j) => cardHtml(r, i + j, MAX_GROUPS)).join('')}</div>`;
+    document.querySelectorAll('#scaler .card').forEach((c, j) => { if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1) tooLong.push(roles[i + j].name.trim()); });
+  }
+  $('#fit').hidden = !tooLong.length;
+  $('#fit').textContent = tooLong.length ? t('fit', {names: tooLong.join(', ')}) : '';
+}
+function scale() {
+  const sheet = $('#scaler .sheet');
+  if (!sheet) return;
+  const room = $('#viewport').clientWidth - 28, k = Math.min(1, room / sheet.offsetWidth);
+  sheet.style.transform = `scale(${k})`;
+  $('#scaler').style.width = sheet.offsetWidth * k + 'px';
+  $('#scaler').style.height = sheet.offsetHeight * k + 'px';
+}
+function toast(text) {
+  const el = $('#toast');
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ---------- Classroom screen ---------- */
+function renderStage() {
+  const roles = named();
+  $('#stageTitle').textContent = t('roundOf', {n: round + 1, max: roles.length});
+  $('#tiles').classList.toggle('two', roles.length === 4 || roles.length === 2);
+  $('#tiles').innerHTML = roles.map((_, s) => {
+    const k = roleAt(s, round), r = roles[k];
+    return `<li class="tile c${k + 1}"><span>${esc(t('student', {n: s + 1}))}</span><strong>${esc(r.name.trim())}</strong>${taskList(r).map(x => `<p>${esc(x)}</p>`).join('')}</li>`;
+  }).join('');
+  $('#prev').disabled = round === 0;
+  $('#next').disabled = round === roles.length - 1;
+}
+function turn(step) {
+  const to = round + step;
+  if (to < 0 || to >= named().length) return;
+  round = to; renderStage();
+  if (document.activeElement === document.body || document.activeElement.disabled) $(step > 0 ? '#prev' : '#next').focus();
+}
+async function openStage() {
+  round = 0; renderStage();
+  // Full screen first, so the dialog opens above it. Some phones do not support it.
+  try { await document.documentElement.requestFullscreen(); } catch (e) { /* show without full screen */ }
+  if (!$('#stage').open) $('#stage').showModal();
+  $('#next').focus();
+}
+
+/* ---------- Events ---------- */
+$('#tpls').addEventListener('click', e => {
+  const b = e.target.closest('[data-set]');
+  if (!b) return;
+  if (state.edited && named().length && !confirm(t('askTpl'))) return;
+  state.set = b.dataset.set; state.edited = false; state.roles = makeRoles(sets[lang][state.set][2]);
+  renderSets(); renderRoles(); update();
+  $(`[data-set=${state.set}]`).focus({preventScroll: true});
+});
+$('#roles').addEventListener('input', e => {
+  const f = e.target.dataset.f;
+  if (!f) return;
+  state.roles[e.target.closest('.q').dataset.i][f] = e.target.value;
+  state.edited = true; update();
+});
+$('#roles').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const i = Number(b.closest('.q').dataset.i), act = b.dataset.act;
+  if (act === 'del') state.roles.splice(i, 1);
+  else { const j = act === 'up' ? i - 1 : i + 1; [state.roles[i], state.roles[j]] = [state.roles[j], state.roles[i]]; }
+  state.edited = true; renderRoles(); update();
+  $('#r' + Math.min(act === 'up' ? i - 1 : act === 'down' ? i + 1 : i, state.roles.length - 1)).focus({preventScroll: true});
+});
+$('#addRole').addEventListener('click', () => {
+  state.roles.push({name: '', tasks: '', say: ''}); state.edited = true;
+  renderRoles(); update(); $('#r' + (state.roles.length - 1)).focus();
+});
+document.querySelectorAll('input[name=per]').forEach(r => r.addEventListener('change', () => { state.per = Number(r.value); update(); }));
+$('#groups').addEventListener('input', e => { state.groups = Number(e.target.value); update(); });
+$('#showGroup').addEventListener('change', e => { state.group = e.target.checked; update(); });
+$('#addChart').addEventListener('change', e => { state.chart = e.target.checked; update(); });
+$('#reset').addEventListener('click', () => {
+  if (state.edited && !confirm(t('askReset'))) return;
+  state = fresh(); render(); toast(t('cleared'));
+});
+$('#print').addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', buildSheets);
+window.addEventListener('afterprint', () => { $('#sheets').innerHTML = ''; });
+window.addEventListener('resize', scale);
+$('#show').addEventListener('click', openStage);
+$('#prev').addEventListener('click', () => turn(-1));
+$('#next').addEventListener('click', () => turn(1));
+$('#closeStage').addEventListener('click', () => $('#stage').close());
+$('#stage').addEventListener('keydown', e => { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
+$('#stage').addEventListener('close', () => { if (document.fullscreenElement) document.exitFullscreen(); $('#show').focus(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#stage').open) $('#stage').close(); });
+$('#toggleLang').addEventListener('click', () => {
+  lang = lang === 'en' ? 'ko' : 'en';
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage unavailable */ }
+  // Untouched role sets switch language. Edited roles stay as written.
+  if (!state.edited) state.roles = makeRoles(sets[lang][state.set][2]);
+  render();
+});
+try { if (localStorage.getItem(LANG_KEY) === 'ko') lang = 'ko'; } catch (e) { /* storage unavailable */ }
+state = load();
+render();
+</script>
+</body>
+</html>
