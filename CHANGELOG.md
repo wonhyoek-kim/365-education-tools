@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.0] - 2027-01-02
+
+### Added
+- Day 005: Assignment AI Use Guide, a standalone tool in English and Korean.
+- Seven assignment types and a blank one, with a rule and an editable explanation for each step.
+- One-page student handout, optional AI use record sheet, text copy, and classroom screen view.
+
+### Changed
+- The project hub lists Day 005, and the planned topics now start at Day 006. The project timeline planner moved from Day 005 to Day 032.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added
