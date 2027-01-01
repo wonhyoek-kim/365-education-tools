@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Show students where AI is allowed in an assignment, step by step. Edit, print, copy, or show on screen. Free, no sign-up.">
+<meta name="theme-color" content="#f5f6f2">
+<title>Assignment AI Use Guide · Day 005</title>
+<style>
+:root{--ink:#202820;--muted:#5d6a61;--paper:#f5f6f2;--card:#fff;--line:#dce2da;--green:#235f46;--lime:#d8ed8c;--red:#a83f36;--shadow:0 14px 38px #23352a10}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:lang(ko){word-break:keep-all}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #86a88e;outline-offset:2px}
+.wrap{max-width:1420px;margin:auto;padding:0 26px}
+.top{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.brand{font-size:13px;font-weight:850;letter-spacing:.06em}
+.brand a{color:var(--green);text-decoration:none}
+.btn{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:10px;font-weight:750}
+.btn:hover:not(:disabled){border-color:#9eafa2}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{color:var(--red)}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.intro{padding:34px 0 25px}
+.kicker{font-size:11px;letter-spacing:.13em;color:var(--green);font-weight:900}
+.titleline{display:flex;justify-content:space-between;gap:20px;align-items:end}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.05em;margin:9px 0 7px}
+.subtitle{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:minmax(330px,480px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel h2{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+textarea,.field{width:100%;border:1px solid var(--line);border-radius:10px;background:#f7f8f5;padding:10px 12px;font-size:16px}
+textarea{min-height:190px;resize:vertical;line-height:1.5}
+textarea:focus,.field:focus{background:#fff;border-color:#86a88e}
+.stack{display:block;font-weight:700;margin:0 0 12px}
+.stack .field{margin-top:5px;font-weight:400}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+.tpl{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;font-weight:750}
+.tpl small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+.tpl[aria-pressed=true]{border-color:var(--green);background:#edf3ea}
+.q{border-top:1px solid var(--line);padding:13px 0}
+.q:first-child{border-top:0;padding-top:4px}
+.qhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.qhead b{flex:1}
+.q textarea{min-height:66px}
+.icon{border:1px solid var(--line);background:#fff;border-radius:9px;min-width:38px;height:38px;font-weight:800;color:#4e5d52}
+.icon.del:hover{color:var(--red)}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;font-weight:700}
+.checks label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0}
+.checks input{accent-color:var(--green);width:18px;height:18px}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 12px;border:0;padding:0}
+.seg label{border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:700;display:flex;gap:7px;align-items:center;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--green);background:#edf3ea}
+.seg input{accent-color:var(--green)}
+.row{display:grid;grid-template-columns:1fr 104px;gap:10px;align-items:center;margin-bottom:10px;font-weight:700}
+.info{background:#e9eee6;border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.resulthead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.resulthead h2{font-size:20px;margin:0}
+.warn{background:#fbf3dc;border-radius:10px;padding:9px 12px;font-size:13px;margin:10px 0 0;overflow-wrap:anywhere}
+.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.f .field,.f textarea{color:var(--ink);margin-top:3px}
+.yes{--c:#1f6b47;--b:#e5f2e9}.limit{--c:#8a5200;--b:#fbf0d9}.no{--c:#a5342b;--b:#fae6e3}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 0;border:0;padding:0;min-width:0}
+.rules label{border:1px solid var(--line);border-radius:10px;padding:9px 6px;font-size:13.5px;font-weight:750;display:flex;gap:5px;align-items:center;justify-content:center;text-align:center;line-height:1.2;cursor:pointer;color:var(--c)}
+.rules label:has(input:checked){background:var(--b);border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.rules label:focus-within{outline:3px solid #86a88e;outline-offset:2px}
+.rules input{position:absolute;opacity:0;width:1px;height:1px}
+.ic{flex:none;width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.viewport{background:#dfe5dc;border-radius:12px;padding:14px;overflow:hidden}
+.scaler{margin:auto;overflow:hidden;background:#fff;box-shadow:0 6px 20px #23352a22}
+.scaler+.scaler{margin-top:14px}
+.scaler .sheet{transform-origin:0 0}
+/* Printed page: the usable area fits both A4 and US Letter with 10 mm margins. */
+.sheet{width:186mm;height:255mm;background:#fff;color:#111;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sheet{display:flex;flex-direction:column;gap:5mm;padding:2mm;overflow:hidden;font-size:12pt;line-height:1.35;overflow-wrap:anywhere}
+.sheet>*{flex:none}
+.sheet h3{font-size:23pt;line-height:1.1;letter-spacing:-.03em;margin:0}
+.sheet h4{font-size:13pt;margin:0 0 1.5mm}
+.line{display:flex;gap:2mm;align-items:baseline;font-size:13pt;margin-top:2.5mm}
+.line b{white-space:nowrap}
+.line span{flex:1;min-height:1.5em;border-bottom:1px solid #777}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet th,.sheet td{border:1px solid #777;padding:2.4mm 2.6mm;text-align:left;vertical-align:middle}
+.sheet thead th{background:#edf3ea;font-size:11pt}
+.sheet tbody th{font-size:12.5pt}
+.sheet td.rule{background:var(--b)}
+.mark{display:flex;gap:1.5mm;align-items:center;color:var(--c);font-weight:800;line-height:1.15}
+.sheet ul{margin:0;padding-left:1.2em}
+.sheet li+li{margin-top:.8mm}
+.box{border:1.5px solid #555;border-radius:3mm;padding:3mm 4mm}
+.tick{display:flex;gap:2.5mm;align-items:center}
+.tick+.tick{margin-top:2mm}
+.tick i{flex:none;width:4.5mm;height:4.5mm;border:1.5px solid #333}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm}
+.names .line:first-child{grid-column:1/-1}
+.record tbody td{height:25mm}
+#sheets{display:none}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#10271c;color:#fff}
+.stage{min-height:100%;display:flex;flex-direction:column;padding:clamp(16px,3vw,44px)}
+.stagehead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.stagehead h2{margin:0;font-size:clamp(26px,3.4vw,54px);letter-spacing:-.03em;color:var(--lime)}
+.dark{background:#ffffff18;border:1px solid #ffffff45;color:#fff;border-radius:10px;padding:10px 15px;font-weight:750}
+.steps{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.3vh,16px);margin:clamp(14px,2.4vh,30px) 0;padding:0;list-style:none}
+.step{background:#fff;color:var(--ink);border-radius:14px;border-left:14px solid var(--c);padding:clamp(10px,1.5vh,20px) clamp(14px,1.6vw,28px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(8.5em,.75fr) minmax(0,2.4fr);gap:6px clamp(12px,2vw,34px);align-items:center;overflow-wrap:anywhere;font-size:clamp(17px,min(1.75vw,3.1vh),32px);line-height:1.28}
+.step strong{font-size:1.1em;letter-spacing:-.02em}
+.step .mark{background:var(--b);border-radius:10px;padding:.4em .6em;gap:.4em}
+@media(max-width:760px){.step{grid-template-columns:minmax(0,1fr) auto}.step p{grid-column:1/-1}}
+.step p{margin:0}
+.stagefoot{margin:0;color:#d1dfd5;font-size:clamp(14px,1.2vw,20px)}
+.footnote{margin:10px 0 40px;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#203d2d;color:#fff;border-radius:9px;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:5}
+.toast.show{opacity:1}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.wrap{padding:0 15px}.titleline{align-items:start;flex-direction:column}.result .actions .btn{flex:1 1 40%}}
+@media(max-width:480px){.brand .long{display:none}.panel{padding:15px}}
+@media print{
+@page{margin:10mm}
+body{background:#fff}
+.wrap,.toast,dialog{display:none!important}
+#sheets{display:block}
+#sheets .sheet{break-after:page;break-inside:avoid;margin:auto}
+#sheets .sheet:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><a href="../../index.html">← 365 · EDUCATION INNOVATION</a> <span class="long">/ DAY 005</span></div>
+  <button class="btn" id="toggleLang" type="button">한국어</button>
+</header>
+<main>
+  <section class="intro">
+    <div class="kicker" data-t="kicker"></div>
+    <div class="titleline">
+      <div><h1 data-t="title">Assignment AI Use Guide</h1><p class="subtitle" data-t="subtitle"></p></div>
+      <div class="actions"><button class="btn danger" id="reset" type="button" data-t="reset"></button></div>
+    </div>
+  </section>
+  <div class="layout">
+    <div class="setup">
+      <section class="panel">
+        <h2 data-t="step1"></h2>
+        <p class="hint" data-t="tplHint"></p>
+        <div class="tpls" id="tpls" role="group" data-aria="step1"></div>
+      </section>
+      <section class="panel">
+        <h2 data-t="step2"></h2>
+        <p class="hint" data-t="ruleHint"></p>
+        <label class="stack"><span data-t="assignment"></span><input class="field" id="name" maxlength="80" autocomplete="off"></label>
+        <div id="rows"></div>
+        <div class="add"><select class="field" id="pick" data-aria="pick"></select><button class="btn" id="add" type="button" data-t="add"></button></div>
+      </section>
+      <section class="panel">
+        <h2 data-t="step3"></h2>
+        <p class="hint" data-t="recHint"></p>
+        <div class="checks" id="items" role="group" data-aria="step3"></div>
+        <div class="checks"><label><input type="checkbox" id="form"><span data-t="formPage"></span></label></div>
+        <label class="stack" style="margin:0"><span data-t="reminders"></span><textarea id="remind" maxlength="500" style="min-height:120px;margin-top:5px;font-weight:400"></textarea></label>
+      </section>
+    </div>
+    <div class="result">
+      <section class="panel">
+        <div class="resulthead">
+          <h2 data-t="preview"></h2>
+          <div class="actions">
+            <button class="btn" id="show" type="button" data-t="show"></button>
+            <button class="btn" id="copy" type="button" data-t="copy"></button>
+            <button class="btn primary" id="print" type="button" data-t="print"></button>
+          </div>
+        </div>
+        <p class="warn" id="fit" role="status" style="margin:0 0 12px" hidden></p>
+        <div class="viewport" id="viewport"></div>
+        <p class="hint" style="margin:12px 0 0" data-t="policy"></p>
+      </section>
+    </div>
+  </div>
+  <p class="footnote" data-t="privacy"></p>
+</main>
+</div>
+<div id="sheets" aria-hidden="true"></div>
+<dialog id="stage" aria-labelledby="stageTitle">
+  <div class="stage">
+    <div class="stagehead">
+      <h2 id="stageTitle"></h2>
+      <button class="dark" id="closeStage" type="button" data-t="close"></button>
+    </div>
+    <ol class="steps" id="steps"></ol>
+    <p class="stagefoot" id="stageFoot"></p>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const LANG_KEY = 'edu365-lang', DATA_KEY = 'edu365-day005', MAX_ROWS = 8;
+const RULES = ['yes', 'limit', 'no'], ITEMS = ['tool', 'prompt', 'used', 'changed'];
+
+const tr = {
+  en: {
+    kicker: 'AI & ASSESSMENT · DAY 005', title: 'Assignment AI Use Guide', docTitle: 'Assignment AI Use Guide · Day 005',
+    subtitle: 'Show students where AI is allowed, one step at a time.', reset: 'Reset',
+    step1: '1. Pick an assignment type', tplHint: 'These are starting points. Change them to fit your class.',
+    step2: '2. Set a rule for each step', ruleHint: 'The explanation changes with the rule until you edit it.',
+    assignment: 'Assignment name (optional)', assignPh: 'e.g., Persuasive essay', row: 'Step {n}', rowName: 'Step', namePh: 'e.g., Making a poster', rule: 'Rule for step {n}', note: 'What students may do',
+    yes: 'Allowed', limit: 'With limits', no: 'Not allowed',
+    up: 'Move step {n} up', down: 'Move step {n} down', del: 'Delete step {n}', pick: 'Step to add', add: '+ Add', custom: 'Write your own step',
+    step3: '3. Ask students to record AI use', recHint: 'Students write these down whenever they use AI.',
+    tool: 'AI tool', prompt: 'What I asked', used: 'How I used the answer', changed: 'What I changed or checked',
+    formPage: 'Add a record sheet for students', reminders: 'Reminders, one per line',
+    remindText: 'Do not enter names, photos, or other personal information into AI.\nAI can be wrong. Check facts in a reliable source.\nNot sure if something is allowed? Ask your teacher first.',
+    preview: 'Student handout', show: 'Show on screen', copy: 'Copy as text', print: 'Print / Save as PDF',
+    fit: 'The handout doesn’t fit on one page. Shorten the text or delete a step.', noRow: 'Name at least one step first.',
+    policy: 'Before you share this, check your school’s AI policy and the age limit of each AI tool.',
+    sheetTitle: 'AI Use Guide', sheetAssign: 'Assignment', colStep: 'Step', colRule: 'AI use', colNote: 'What you may do',
+    recTitle: 'If you use AI, write down:', remTitle: 'Remember',
+    formTitle: 'AI Use Record', student: 'Name', klass: 'Class', none: 'I did not use AI.', did: 'I used AI. I wrote down how below.', colWhere: 'Step',
+    close: 'Close', copied: 'Copied. Paste it into your class page.', copyFail: 'Copying was blocked. Use Print instead.',
+    privacy: 'Your guide is saved only in this browser on this device. Nothing is uploaded, and this tool does not use AI. Reset deletes your guide.',
+    askTpl: 'Replace your steps with this assignment type?', askReset: 'Delete your guide and settings?', cleared: 'Everything was reset.'
+  },
+  ko: {
+    kicker: 'AI와 평가 · DAY 005', title: '과제별 AI 사용 기준표', docTitle: '과제별 AI 사용 기준표 · Day 005',
+    subtitle: '과제의 어느 단계에서 AI를 써도 되는지 학생에게 분명하게 알려 주세요.', reset: '초기화',
+    step1: '1. 과제 유형 고르기', tplHint: '출발점으로 쓰는 예시입니다. 수업에 맞게 바꾸세요.',
+    step2: '2. 단계마다 기준 정하기', ruleHint: '설명을 직접 고치기 전까지는 기준을 바꾸면 설명도 함께 바뀝니다.',
+    assignment: '과제 이름 (선택)', assignPh: '예: 주장하는 글쓰기', row: '단계 {n}', rowName: '단계', namePh: '예: 포스터 만들기', rule: '단계 {n}의 기준', note: '학생에게 알려 줄 설명',
+    yes: '사용 가능', limit: '조건부 가능', no: '사용 불가',
+    up: '단계 {n} 위로 이동', down: '단계 {n} 아래로 이동', del: '단계 {n} 삭제', pick: '추가할 단계', add: '+ 추가', custom: '단계 직접 쓰기',
+    step3: '3. AI 사용 기록 받기', recHint: '학생이 AI를 쓸 때마다 적을 내용입니다.',
+    tool: '사용한 AI', prompt: '입력한 질문', used: '답변을 활용한 방법', changed: '직접 고치거나 확인한 부분',
+    formPage: '학생용 기록지 추가', reminders: '꼭 지킬 점 (한 줄에 하나씩)',
+    remindText: '이름, 사진 같은 개인정보를 AI에 입력하지 않습니다.\nAI의 답은 틀릴 수 있으니 믿을 만한 자료로 확인합니다.\n써도 되는지 헷갈리면 먼저 선생님께 묻습니다.',
+    preview: '학생 안내문', show: '화면에 크게 띄우기', copy: '글로 복사', print: '인쇄 / PDF 저장',
+    fit: '안내문이 한 쪽에 다 들어가지 않습니다. 글을 줄이거나 단계를 지우세요.', noRow: '단계 이름을 하나 이상 입력하세요.',
+    policy: '학생에게 안내하기 전에 학교의 AI 활용 지침과 AI 도구별 사용 가능 연령을 확인하세요.',
+    sheetTitle: 'AI 사용 기준표', sheetAssign: '과제', colStep: '단계', colRule: 'AI 사용', colNote: '이렇게 하세요',
+    recTitle: 'AI를 썼다면 이렇게 기록하세요', remTitle: '꼭 지켜 주세요',
+    formTitle: 'AI 사용 기록지', student: '이름', klass: '학년·반·번호', none: 'AI를 사용하지 않았습니다.', did: 'AI를 사용했고, 사용한 내용을 아래에 적었습니다.', colWhere: '단계',
+    close: '닫기', copied: '복사했습니다. 학급 게시판에 붙여넣으세요.', copyFail: '복사가 차단되었습니다. 인쇄 기능을 이용하세요.',
+    privacy: '기준표는 이 기기의 브라우저에만 저장되며 외부로 전송되지 않습니다. 이 도구는 AI를 사용하지 않습니다. 초기화하면 기준표가 삭제됩니다.',
+    askTpl: '지금 단계를 이 과제 유형으로 바꿀까요?', askReset: '기준표와 설정을 모두 삭제할까요?', cleared: '모두 초기화했습니다.'
+  }
+};
+
+// Each step: [name, explanation if allowed, explanation with limits, explanation if not allowed]
+const steps = {
+  en: {
+    ideas: ['Brainstorming', 'Ask AI for ideas. Then choose and develop your own.', 'List your own ideas first. Then ask AI for more.', 'Come up with your ideas without AI.'],
+    research: ['Finding information', 'Use AI to explore the topic. Check every fact in a reliable source.', 'Use AI only to find search words. Take your facts from real sources.', 'Find and read sources without AI.'],
+    outline: ['Planning', 'Ask AI to suggest a plan. Then change it to fit your ideas.', 'Make your own plan first. Then ask AI what is missing.', 'Make your plan without AI.'],
+    draft: ['Writing the draft', 'AI may help you write. Check every sentence and make it your own.', 'Write it yourself. Ask AI only about a sentence you are stuck on.', 'Write every sentence yourself. Do not paste in AI text.'],
+    feedback: ['Getting feedback', 'Ask AI for comments on your draft. You decide what to change.', 'Ask AI for comments or questions only, not a rewritten version.', 'Get feedback from classmates or your teacher, not AI.'],
+    proof: ['Spelling and grammar', 'Use AI to fix mistakes. Read each change before you accept it.', 'Ask AI to point out mistakes. Correct them yourself.', 'Check spelling and grammar without AI.'],
+    translate: ['Translating', 'Use AI to translate. Then check that the meaning is right.', 'Look up words or short phrases only, not whole sentences.', 'Do not use AI or a translation app.'],
+    data: ['Analyzing results', 'AI may help with calculations and charts. Check them against your data.', 'AI may help make charts. Decide what the results mean yourself.', 'Analyze the results and draw conclusions without AI.'],
+    visuals: ['Images and slides', 'AI may make images or slides. Label what AI made.', 'Ask AI for layout ideas only. Make the slides yourself.', 'Make the slides yourself. Do not use AI images.'],
+    talk: ['Practicing the talk', 'Practice with AI. Ask it what the audience might ask.', 'Write your own notes first. Then ask AI what the audience might ask.', 'Prepare and practice without AI.'],
+    concept: ['Reviewing the concept', 'Ask AI to explain it another way. Compare with your textbook.', 'Ask about the concept only, not about this assignment.', 'Use your notes and textbook, not AI.'],
+    solve: ['Solving the problem', 'You may ask AI for the steps. Explain each one in your own words.', 'Try it yourself first. Then ask for a hint, not the answer.', 'Solve it yourself. Do not give the problem to AI.'],
+    check: ['Checking your work', 'Ask AI to check your work and explain any mistakes.', 'Finish first. Ask AI where a mistake might be, then fix it yourself.', 'Check your work without AI.'],
+    practice: ['Extra practice', 'Ask AI for similar problems. Solve them yourself.', 'Solve the class problems first. Then ask AI for similar ones.', 'Practice with class materials, not AI.'],
+    code: ['Writing code', 'AI may write code. Be ready to explain every line.', 'Ask AI for short examples only. Write your own code.', 'Write all the code yourself. Turn off AI suggestions.'],
+    debug: ['Fixing errors', 'AI may help find and fix errors. Be ready to explain the fix.', 'Ask AI what an error message means. Fix the code yourself.', 'Find and fix errors without AI.'],
+    reflect: ['Reflecting on your learning', 'AI may ask you questions. Write the answers yourself.', 'Write it first. Use AI only to check spelling.', 'Write about your own learning without AI.'],
+    answer: ['Writing answers in class', 'You may use AI during class as your teacher explains.', 'Use AI only when your teacher tells you to.', 'Write your answers without AI.'],
+    custom: ['', 'You may use AI for this step.', 'Do it yourself first. Then you may ask AI for help.', 'Do this step without AI.']
+  },
+  ko: {
+    ideas: ['아이디어 떠올리기', 'AI에게 아이디어를 물어본 뒤, 직접 골라 발전시키세요.', '내 생각을 먼저 적은 다음 AI에게 더 물어보세요.', 'AI 없이 스스로 아이디어를 떠올리세요.'],
+    research: ['자료 찾기', 'AI로 주제를 살펴보되, 모든 사실은 믿을 만한 자료로 확인하세요.', 'AI는 검색어를 찾을 때만 쓰고, 내용은 실제 자료에서 가져오세요.', 'AI 없이 직접 자료를 찾아 읽으세요.'],
+    outline: ['계획 세우기', 'AI에게 계획을 추천받은 뒤, 내 생각에 맞게 바꾸세요.', '계획을 먼저 세운 다음 빠진 점이 있는지 AI에게 물어보세요.', 'AI 없이 스스로 계획을 세우세요.'],
+    draft: ['초안 쓰기', 'AI의 도움을 받아 써도 됩니다. 모든 문장을 확인하고 내 글로 다듬으세요.', '직접 쓰고, 막히는 문장만 AI에게 물어보세요.', '모든 문장을 직접 쓰세요. AI가 쓴 글을 붙여넣지 않습니다.'],
+    feedback: ['피드백 받기', 'AI에게 초안에 대한 의견을 묻고, 무엇을 고칠지는 직접 정하세요.', 'AI에게 의견이나 질문만 받으세요. 글을 고쳐 달라고 하지 않습니다.', 'AI 대신 친구나 선생님께 의견을 받으세요.'],
+    proof: ['맞춤법과 문법 확인', 'AI로 틀린 곳을 고쳐도 됩니다. 바뀐 부분을 하나씩 확인하세요.', 'AI에게 틀린 곳만 물어보고, 직접 고치세요.', 'AI 없이 맞춤법과 문법을 확인하세요.'],
+    translate: ['번역하기', 'AI로 번역한 뒤, 뜻이 맞는지 확인하세요.', '낱말이나 짧은 표현만 찾아보세요. 문장 전체를 번역하지 않습니다.', 'AI나 번역 앱을 쓰지 않습니다.'],
+    data: ['결과 분석하기', 'AI로 계산하고 그래프를 만들어도 됩니다. 원래 자료와 맞는지 확인하세요.', '그래프를 만들 때만 AI를 쓰고, 결과의 의미는 직접 해석하세요.', 'AI 없이 결과를 분석하고 결론을 내리세요.'],
+    visuals: ['이미지와 슬라이드 만들기', 'AI로 이미지나 슬라이드를 만들어도 됩니다. AI로 만든 것은 표시하세요.', 'AI에게 구성 아이디어만 묻고, 슬라이드는 직접 만드세요.', '슬라이드를 직접 만드세요. AI 이미지를 쓰지 않습니다.'],
+    talk: ['발표 연습하기', 'AI와 함께 연습하고, 청중이 할 만한 질문을 물어보세요.', '발표 메모를 먼저 쓴 다음, 나올 만한 질문을 AI에게 물어보세요.', 'AI 없이 발표를 준비하고 연습하세요.'],
+    concept: ['개념 복습하기', 'AI에게 다른 방식으로 설명해 달라고 한 뒤, 교과서와 비교하세요.', '개념만 물어보세요. 이 과제의 내용은 묻지 않습니다.', 'AI 대신 공책과 교과서를 보세요.'],
+    solve: ['문제 풀기', 'AI에게 풀이 과정을 물어봐도 됩니다. 각 과정을 내 말로 설명하세요.', '먼저 풀어 본 다음, 답이 아닌 힌트만 물어보세요.', '직접 푸세요. 문제를 AI에 입력하지 않습니다.'],
+    check: ['풀이와 결과 점검하기', 'AI에게 점검을 부탁하고, 틀린 이유를 물어보세요.', '끝까지 한 다음 어디가 틀렸을지 AI에게 묻고, 직접 고치세요.', 'AI 없이 스스로 점검하세요.'],
+    practice: ['더 연습하기', 'AI에게 비슷한 문제를 만들어 달라고 한 뒤, 직접 푸세요.', '수업 문제를 먼저 푼 다음 AI에게 비슷한 문제를 부탁하세요.', 'AI 대신 수업 자료로 연습하세요.'],
+    code: ['코드 작성하기', 'AI가 쓴 코드를 활용해도 됩니다. 한 줄씩 설명할 수 있어야 합니다.', 'AI에게 짧은 예시만 묻고, 코드는 직접 쓰세요.', '모든 코드를 직접 쓰세요. AI 자동 완성을 끄세요.'],
+    debug: ['오류 고치기', 'AI의 도움으로 오류를 고쳐도 됩니다. 어떻게 고쳤는지 설명할 수 있어야 합니다.', 'AI에게 오류 메시지의 뜻만 묻고, 코드는 직접 고치세요.', 'AI 없이 오류를 찾아 고치세요.'],
+    reflect: ['배운 점 돌아보기', 'AI에게 질문을 받아도 됩니다. 답은 직접 쓰세요.', '먼저 직접 쓰고, AI로는 맞춤법만 확인하세요.', 'AI 없이 내가 배운 점을 쓰세요.'],
+    answer: ['수업 시간에 답안 쓰기', '선생님의 안내에 따라 수업 중에 AI를 써도 됩니다.', '선생님이 쓰라고 할 때만 AI를 쓰세요.', 'AI 없이 답안을 쓰세요.'],
+    custom: ['', '이 단계에서는 AI를 써도 됩니다.', '먼저 직접 해 본 다음 AI에게 도움을 받으세요.', 'AI 없이 직접 하세요.']
+  }
+};
+
+// Each type: step ids with a starting rule. Names and descriptions are in setNames.
+const sets = {
+  essay: [['ideas', 'limit'], ['outline', 'limit'], ['draft', 'no'], ['feedback', 'limit'], ['proof', 'yes']],
+  report: [['ideas', 'yes'], ['research', 'limit'], ['data', 'limit'], ['draft', 'no'], ['proof', 'yes']],
+  slides: [['research', 'limit'], ['outline', 'limit'], ['visuals', 'yes'], ['talk', 'yes']],
+  coding: [['ideas', 'yes'], ['outline', 'limit'], ['code', 'limit'], ['debug', 'limit'], ['reflect', 'no']],
+  math: [['concept', 'yes'], ['solve', 'no'], ['check', 'limit'], ['practice', 'yes']],
+  language: [['ideas', 'yes'], ['draft', 'no'], ['translate', 'limit'], ['proof', 'limit']],
+  inclass: [['concept', 'yes'], ['answer', 'no'], ['check', 'no']],
+  blank: [['custom', 'limit']]
+};
+const setNames = {
+  en: {
+    essay: ['Essay', 'Plan, write, revise'], report: ['Research report', 'Investigate and write'], slides: ['Presentation', 'Prepare and speak'], coding: ['Coding project', 'Design, code, debug'],
+    math: ['Problem solving', 'Solve and explain'], language: ['World language writing', 'Write in a new language'], inclass: ['In-class assessment', 'Study first, then no AI'], blank: ['Blank', 'Write your own steps']
+  },
+  ko: {
+    essay: ['글쓰기', '계획하고 쓰고 고치기'], report: ['탐구 보고서', '조사하고 정리하기'], slides: ['발표', '준비하고 말하기'], coding: ['코딩 프로젝트', '설계하고 만들고 고치기'],
+    math: ['문제 해결', '풀고 설명하기'], language: ['외국어 글쓰기', '배우는 언어로 쓰기'], inclass: ['수업 중 평가', '복습에만 AI 쓰기'], blank: ['빈 양식', '단계를 직접 작성']
+  }
+};
+
+const icons = {yes: '<circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/>', limit: '<path d="M12 3.5L22 20.5H2z"/><path d="M12 10v4.5M12 17.4v.1"/>', no: '<path d="M4.5 4.5l15 15M19.5 4.5l-15 15"/>'};
+const icon = r => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${icons[r]}</svg>`;
+const $ = s => document.querySelector(s);
+const t = (key, p = {}) => String(tr[lang][key]).replace(/\{(\w+)\}/g, (_, k) => p[k]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// name and note stay null until the teacher edits them, so they follow the rule and the language.
+const makeRow = (id, rule) => ({id, rule, name: null, note: null});
+const makeRows = set => sets[set].map(([id, rule]) => makeRow(id, rule));
+const fresh = () => ({set: 'essay', edited: false, title: '', rows: makeRows('essay'), items: [...ITEMS], form: true, remind: null});
+
+let lang = 'en', state;
+
+/* ---------- Saving on this device ---------- */
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DATA_KEY));
+    if (!d || !Array.isArray(d.rows) || !d.rows.length) return fresh();
+    const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : null;
+    return {
+      set: Object.hasOwn(sets, d.set) ? d.set : 'blank', edited: !!d.edited, title: text(d.title, 80) || '',
+      rows: d.rows.slice(0, MAX_ROWS).map(r => ({id: Object.hasOwn(steps.en, r.id) ? r.id : 'custom', rule: RULES.includes(r.rule) ? r.rule : 'limit', name: text(r.name, 50), note: text(r.note, 160)})),
+      items: Array.isArray(d.items) ? ITEMS.filter(x => d.items.includes(x)) : [...ITEMS], form: d.form !== false, remind: text(d.remind, 500)
+    };
+  } catch (e) { return fresh(); }
+}
+function save() { try { localStorage.setItem(DATA_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ } }
+
+/* ---------- Content ---------- */
+const defaults = r => ({name: steps[lang][r.id][0], note: steps[lang][r.id][1 + RULES.indexOf(r.rule)]});
+const value = (r, f) => r[f] ?? defaults(r)[f];
+const rows = () => state.rows.map(r => ({rule: r.rule, name: value(r, 'name').trim(), note: value(r, 'note').trim()})).filter(r => r.name);
+const reminders = () => (state.remind ?? t('remindText')).split('\n').map(x => x.trim()).filter(Boolean);
+// No record is needed when AI is not allowed in any step.
+const wantsRecord = () => state.items.length > 0 && rows().some(r => r.rule !== 'no');
+const mark = r => `<span class="mark">${icon(r)}<span>${esc(t(r))}</span></span>`;
+const line = (label, text = '') => `<div class="line"><b>${esc(label)}</b><span>${esc(text)}</span></div>`;
+
+function guideHtml() {
+  const rem = reminders();
+  return `<div class="sheet"><div><h3>${esc(t('sheetTitle'))}</h3>${line(t('sheetAssign'), state.title.trim())}</div>
+<table><colgroup><col style="width:28%"><col style="width:23%"><col></colgroup><thead><tr><th scope="col">${esc(t('colStep'))}</th><th scope="col">${esc(t('colRule'))}</th><th scope="col">${esc(t('colNote'))}</th></tr></thead>
+<tbody>${rows().map(r => `<tr class="${r.rule}"><th scope="row">${esc(r.name)}</th><td class="rule">${mark(r.rule)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody></table>
+${wantsRecord() ? `<div class="box"><h4>${esc(t('recTitle'))}</h4><ul>${state.items.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul></div>` : ''}
+${rem.length ? `<div class="box"><h4>${esc(t('remTitle'))}</h4><ul>${rem.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>`;
+}
+function recordHtml() {
+  const cols = ['colWhere', ...state.items];
+  return `<div class="sheet record"><h3>${esc(t('formTitle'))}</h3><div class="names">${line(t('sheetAssign'), state.title.trim())}${line(t('klass'))}${line(t('student'))}</div>
+<div><div class="tick"><i></i>${esc(t('none'))}</div><div class="tick"><i></i>${esc(t('did'))}</div></div>
+<table><thead><tr>${cols.map(c => `<th scope="col">${esc(t(c))}</th>`).join('')}</tr></thead><tbody>${`<tr>${'<td></td>'.repeat(cols.length)}</tr>`.repeat(5)}</tbody></table></div>`;
+}
+const pages = () => state.form && wantsRecord() ? [guideHtml(), recordHtml()] : [guideHtml()];
+
+function plainText() {
+  const out = [t('sheetTitle') + (state.title.trim() ? ': ' + state.title.trim() : ''), ''];
+  rows().forEach((r, i) => out.push(`${i + 1}. ${r.name} [${t(r.rule)}]${r.note ? '\n   ' + r.note : ''}`));
+  if (wantsRecord()) out.push('', t('recTitle'), ...state.items.map(x => '- ' + t(x)));
+  if (reminders().length) out.push('', t('remTitle'), ...reminders().map(x => '- ' + x));
+  return out.join('\n');
+}
+
+/* ---------- Page ---------- */
+function render() {
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  $('#toggleLang').textContent = lang === 'en' ? '한국어' : 'English';
+  $('#toggleLang').lang = lang === 'en' ? 'ko' : 'en';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.aria)));
+  $('#name').value = state.title; $('#name').placeholder = t('assignPh');
+  $('#remind').value = state.remind ?? t('remindText');
+  $('#form').checked = state.form;
+  $('#items').innerHTML = ITEMS.map(x => `<label><input type="checkbox" value="${x}"${state.items.includes(x) ? ' checked' : ''}><span>${esc(t(x))}</span></label>`).join('');
+  renderSets(); renderRows(); update();
+}
+function renderSets() {
+  $('#tpls').innerHTML = Object.entries(setNames[lang]).map(([id, [name, about]]) => `<button type="button" class="tpl" data-set="${id}" aria-pressed="${state.set === id}">${esc(name)}<small>${esc(about)}</small></button>`).join('');
+}
+function renderRows() {
+  const last = state.rows.length - 1;
+  $('#rows').innerHTML = state.rows.map((r, i) => {
+    const n = i + 1, label = key => esc(t(key, {n}));
+    return `<div class="q" data-i="${i}" role="group" aria-label="${label('row')}"><div class="qhead"><b>${label('row')}</b>
+<button type="button" class="icon" data-act="up" aria-label="${label('up')}" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon" data-act="down" aria-label="${label('down')}" ${i < last ? '' : 'disabled'}>↓</button><button type="button" class="icon del" data-act="del" aria-label="${label('del')}" ${last ? '' : 'disabled'}>×</button></div>
+<input class="field" id="r${i}" data-f="name" maxlength="50" autocomplete="off" aria-label="${label('rowName')}" placeholder="${label('namePh')}" value="${esc(value(r, 'name'))}">
+<fieldset class="rules" aria-label="${label('rule')}">${RULES.map(x => `<label class="${x}"><input type="radio" name="rule${i}" value="${x}"${r.rule === x ? ' checked' : ''}>${icon(x)}<span>${esc(t(x))}</span></label>`).join('')}</fieldset>
+<label class="f">${label('note')}<textarea data-f="note" maxlength="160">${esc(value(r, 'note'))}</textarea></label></div>`;
+  }).join('');
+  const used = state.rows.map(r => r.id), picked = $('#pick').value;
+  $('#pick').innerHTML = ['custom', ...Object.keys(steps.en).filter(id => id !== 'custom' && !used.includes(id))].map(id => `<option value="${id}">${esc(id === 'custom' ? t('custom') : steps[lang][id][0])}</option>`).join('');
+  if ([...$('#pick').options].some(o => o.value === picked)) $('#pick').value = picked;
+  $('#add').disabled = $('#pick').disabled = state.rows.length >= MAX_ROWS;
+}
+function update() {
+  const any = rows().length > 0;
+  for (const id of ['#print', '#copy', '#show']) $(id).disabled = !any;
+  $('#form').disabled = !wantsRecord();
+  $('#viewport').innerHTML = pages().map(p => `<div class="scaler">${p}</div>`).join('');
+  const over = [...document.querySelectorAll('#viewport .sheet')].some(s => s.scrollHeight > s.clientHeight + 1);
+  $('#fit').hidden = any && !over;
+  $('#fit').textContent = !any ? t('noRow') : over ? t('fit') : '';
+  scale(); save();
+}
+function scale() {
+  const room = $('#viewport').clientWidth - 28;
+  document.querySelectorAll('#viewport .scaler').forEach(box => {
+    const sheet = box.firstElementChild, k = Math.min(1, room / sheet.offsetWidth);
+    sheet.style.transform = `scale(${k})`;
+    box.style.width = sheet.offsetWidth * k + 'px';
+    box.style.height = sheet.offsetHeight * k + 'px';
+  });
+}
+function toast(text) {
+  const el = $('#toast');
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* try the older way */ }
+  const box = document.createElement('textarea');
+  box.value = text; box.style.cssText = 'position:fixed;top:0;opacity:0';
+  document.body.append(box); box.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { /* not supported */ }
+  box.remove(); $('#copy').focus();
+  return ok;
+}
+
+/* ---------- Classroom screen ---------- */
+async function openStage() {
+  $('#stageTitle').textContent = state.title.trim() || t('sheetTitle');
+  $('#steps').innerHTML = rows().map(r => `<li class="step ${r.rule}"><strong>${esc(r.name)}</strong>${mark(r.rule)}<p>${esc(r.note)}</p></li>`).join('');
+  $('#stageFoot').textContent = wantsRecord() ? `${t('recTitle')} ${state.items.map(x => t(x)).join(' · ')}` : '';
+  // Full screen first, so the dialog opens above it. Some phones do not support it.
+  try { await document.documentElement.requestFullscreen(); } catch (e) { /* show without full screen */ }
+  if (!$('#stage').open) $('#stage').showModal();
+  $('#closeStage').focus();
+}
+
+/* ---------- Events ---------- */
+$('#tpls').addEventListener('click', e => {
+  const b = e.target.closest('[data-set]');
+  if (!b) return;
+  if (state.edited && !confirm(t('askTpl'))) return;
+  state.set = b.dataset.set; state.edited = false; state.rows = makeRows(state.set);
+  renderSets(); renderRows(); update();
+  $(`[data-set=${state.set}]`).focus({preventScroll: true});
+});
+$('#rows').addEventListener('input', e => {
+  const box = e.target.closest('.q'), r = state.rows[box.dataset.i], f = e.target.dataset.f;
+  if (f) r[f] = e.target.value === defaults(r)[f] ? null : e.target.value;
+  else { r.rule = e.target.value; if (r.note === null) box.querySelector('textarea').value = value(r, 'note'); }
+  state.edited = true; update();
+});
+$('#rows').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const i = Number(b.closest('.q').dataset.i), act = b.dataset.act, j = act === 'up' ? i - 1 : i + 1;
+  if (act === 'del') state.rows.splice(i, 1);
+  else [state.rows[i], state.rows[j]] = [state.rows[j], state.rows[i]];
+  state.edited = true; renderRows(); update();
+  $('#r' + Math.min(act === 'del' ? i : j, state.rows.length - 1)).focus({preventScroll: true});
+});
+$('#add').addEventListener('click', () => {
+  state.rows.push(makeRow($('#pick').value, 'limit')); state.edited = true;
+  renderRows(); update(); $('#r' + (state.rows.length - 1)).focus();
+});
+$('#name').addEventListener('input', e => { state.title = e.target.value; update(); });
+$('#items').addEventListener('change', () => { state.items = [...document.querySelectorAll('#items input:checked')].map(x => x.value); update(); });
+$('#form').addEventListener('change', e => { state.form = e.target.checked; update(); });
+$('#remind').addEventListener('input', e => { state.remind = e.target.value === t('remindText') ? null : e.target.value; update(); });
+$('#reset').addEventListener('click', () => {
+  if ((state.edited || state.title || state.remind !== null) && !confirm(t('askReset'))) return;
+  state = fresh(); render(); toast(t('cleared'));
+});
+$('#copy').addEventListener('click', async () => toast(t(await copyText(plainText()) ? 'copied' : 'copyFail')));
+$('#print').addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', () => { $('#sheets').innerHTML = pages().join(''); });
+window.addEventListener('afterprint', () => { $('#sheets').innerHTML = ''; });
+window.addEventListener('resize', scale);
+$('#show').addEventListener('click', openStage);
+$('#closeStage').addEventListener('click', () => $('#stage').close());
+$('#stage').addEventListener('close', () => { if (document.fullscreenElement) document.exitFullscreen(); $('#show').focus(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#stage').open) $('#stage').close(); });
+$('#toggleLang').addEventListener('click', () => {
+  lang = lang === 'en' ? 'ko' : 'en';
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage unavailable */ }
+  render();
+});
+try { if (localStorage.getItem(LANG_KEY) === 'ko') lang = 'ko'; } catch (e) { /* storage unavailable */ }
+state = load();
+render();
+</script>
+</body>
+</html>

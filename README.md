@@ -4,6 +4,22 @@ A growing collection of free, practical tools for teaching, learning, and school
 
 Try the tools: <https://wonhyoek-kim.github.io/365-education-tools/>
 
+## Day 005: Assignment AI Use Guide
+
+Show students where AI is allowed in an assignment, one step at a time. The interface opens in English and can be switched to Korean.
+
+- Start from an assignment type such as an essay, research report, presentation, coding project, or in-class assessment, or write your own steps (up to eight).
+- Mark each step as Allowed, With limits, or Not allowed. The explanation for students changes with the rule, and you can edit it.
+- Choose what students record when they use AI: the tool, what they asked, how they used the answer, and what they changed or checked.
+- Print a one-page handout with an optional student record sheet, or save them as PDF. The layout fits both US Letter and A4.
+- Copy the guide as text for a class page, or show it on the classroom screen.
+
+Open [`apps/day-005/index.html`](apps/day-005/index.html) directly in a browser.
+
+**Privacy.** The guide is saved in `localStorage` on this device. It is not uploaded, and Reset deletes it. Students write their names only on the printed record sheet. The tool itself does not use AI.
+
+**Limits.** The starting rules are examples, not official policy. Check your school's AI policy and each AI tool's age limit before you share a guide. The tool does not detect AI use or check whether students follow the rules.
+
 ## Day 004: Group Role Card Maker
 
 Make printable role cards for group work, then rotate the roles so that students take turns. The interface opens in English and can be switched to Korean.
@@ -73,8 +89,10 @@ The app saves the current rubric in browser `localStorage` on this device. Do no
 │   │   └── index.html         # Standalone student group maker
 │   ├── day-003/
 │   │   └── index.html         # Standalone exit ticket builder
-│   └── day-004/
-│       └── index.html         # Standalone group role card maker
+│   ├── day-004/
+│   │   └── index.html         # Standalone group role card maker
+│   └── day-005/
+│       └── index.html         # Standalone assignment AI use guide
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md
@@ -89,7 +107,7 @@ The app saves the current rubric in browser `localStorage` on this device. Do no
 
 ## Roadmap
 
-The planned topics for Days 005–031 are listed on the [project hub](index.html). Topics may change after classroom use and review.
+The planned topics for Days 006–032 are listed on the [project hub](index.html). Topics may change after classroom use and review.
 
 ## Author
 
