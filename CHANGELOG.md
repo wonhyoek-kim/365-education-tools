@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.0] - 2027-01-02
+
+### Added
+- Day 006: Objective and Success Criteria Cards, a standalone tool in English and Korean.
+- Seven examples and a blank form, with up to three objectives and five success criteria for each.
+- Board cards and student cards for print/PDF, a classroom screen view, text copy, and CSV download.
+
+### Changed
+- The project hub lists Day 006, and the planned topics now start at Day 007. The objective cards moved from Day 014 to Day 006, and the classroom observation notes moved from Day 006 to Day 014.
+
 ## [0.5.0] - 2027-01-02
 
 ### Added

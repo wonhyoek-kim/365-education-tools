@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Write lesson objectives and success criteria, print them as cards, and show them on the classroom screen. Free, no sign-up.">
+<meta name="theme-color" content="#f5f6f2">
+<title>Objective and Success Criteria Cards · Day 006</title>
+<style>
+:root{--ink:#202820;--muted:#5d6a61;--paper:#f5f6f2;--card:#fff;--line:#dce2da;--green:#235f46;--lime:#d8ed8c;--red:#a83f36;--shadow:0 14px 38px #23352a10}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:lang(ko){word-break:keep-all}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #86a88e;outline-offset:2px}
+.wrap{max-width:1420px;margin:auto;padding:0 26px}
+.top{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.brand{font-size:13px;font-weight:850;letter-spacing:.06em}
+.brand a{color:var(--green);text-decoration:none}
+.btn{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:10px;font-weight:750}
+.btn:hover:not(:disabled){border-color:#9eafa2}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{color:var(--red)}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.intro{padding:34px 0 25px}
+.kicker{font-size:11px;letter-spacing:.13em;color:var(--green);font-weight:900}
+.titleline{display:flex;justify-content:space-between;gap:20px;align-items:end}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.05em;margin:9px 0 7px}
+.subtitle{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:minmax(330px,480px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel h2{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+textarea,.field{width:100%;border:1px solid var(--line);border-radius:10px;background:#f7f8f5;padding:10px 12px;font-size:16px}
+textarea{min-height:190px;resize:vertical;line-height:1.5}
+textarea:focus,.field:focus{background:#fff;border-color:#86a88e}
+.stack{display:block;font-weight:700;margin:0 0 12px}
+.stack .field{margin-top:5px;font-weight:400}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+.tpl{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;font-weight:750}
+.tpl small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+.tpl[aria-pressed=true]{border-color:var(--green);background:#edf3ea}
+.q{border-top:1px solid var(--line);padding:13px 0}
+.q:first-child{border-top:0;padding-top:4px}
+.qhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.qhead b{flex:1}
+.q textarea{min-height:66px}
+.icon{border:1px solid var(--line);background:#fff;border-radius:9px;min-width:38px;height:38px;font-weight:800;color:#4e5d52}
+.icon.del:hover{color:var(--red)}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;font-weight:700}
+.checks label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0}
+.checks input{accent-color:var(--green);width:18px;height:18px}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 12px;border:0;padding:0}
+.seg label{border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:700;display:flex;gap:7px;align-items:center;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--green);background:#edf3ea}
+.seg input{accent-color:var(--green)}
+.resulthead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.resulthead h2{font-size:20px;margin:0}
+.warn{background:#fbf3dc;border-radius:10px;padding:9px 12px;font-size:13px;margin:10px 0 0;overflow-wrap:anywhere}
+.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.f .field,.f textarea{color:var(--ink);margin-top:3px}.q+.q{margin-top:4px}
+.q .crit{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:7px;align-items:center;margin-top:7px}
+.crit>span{color:var(--green);font-weight:900;text-align:center}
+.q .small{margin-top:9px;padding:7px 12px;font-size:14px}
+.sub{display:block;font-size:13px;color:var(--muted);margin-top:10px}
+.tip{grid-column:2/-1;margin:0;color:#7a4a00;font-size:13px}
+.seg{grid-template-columns:repeat(3,1fr)}
+.viewport{background:#dfe5dc;border-radius:12px;padding:14px;overflow:hidden}
+.scaler{margin:auto;overflow:hidden;background:#fff;box-shadow:0 6px 20px #23352a22}
+.scaler+.scaler{margin-top:14px}
+.scaler .sheet{transform-origin:0 0}
+/* Printed page: the usable area fits both A4 and US Letter with 10 mm margins. */
+.sheet{width:186mm;height:255mm;background:#fff;color:#111;print-color-adjust:exact;-webkit-print-color-adjust:exact;display:grid;overflow-wrap:anywhere}
+.sheet.two{grid-template-rows:1fr 1fr}
+.sheet.four{grid-template:1fr 1fr/1fr 1fr}
+.card{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;line-height:1.3}
+.card>*{flex:none}
+.card h3,.card h4,.card p,.card ul{margin:0}
+.card ul{list-style:none;padding:0}
+.card li{display:flex;gap:.55em;align-items:flex-start}
+.card li svg,.card li i{flex:none;width:1.15em;height:1.15em;margin-top:.08em}
+.card li svg{color:var(--green)}
+.card li i{border:1.5px solid #333;border-radius:2px;width:1em;height:1em;margin-top:.15em}
+.ic{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.label{font-weight:800;color:var(--green);font-size:.72em;letter-spacing:.02em}
+.board .card{border:2.5mm solid var(--green);border-radius:6mm;padding:12mm;gap:9mm;font-size:23pt}
+.board .lesson{font-size:16pt;color:#4a554d;font-weight:700}
+.board h3{font-size:34pt;line-height:1.18;letter-spacing:-.03em;margin-top:2mm}
+.board ul{margin-top:4mm}
+.board li+li{margin-top:5mm}
+.mini .card{border:1px dashed #999;padding:6mm;gap:3.5mm;font-size:12.5pt}
+.four .card{padding:4.5mm;gap:2.6mm;font-size:10.5pt}
+.mini .lesson{font-weight:800;font-size:1.05em}
+.mini h4{font-size:1.1em;line-height:1.25}
+.mini ul{margin-top:.35em}
+.mini li+li{margin-top:.25em}
+.who{display:flex;gap:2mm;align-items:baseline;margin-top:auto!important}
+.who span{flex:1;border-bottom:1px solid #777;min-height:1.4em}
+#sheets{display:none}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#10271c;color:#fff}
+.stage{min-height:100%;display:flex;flex-direction:column;padding:clamp(16px,3vw,44px)}
+.stagehead,.stagefoot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.stagehead p{margin:0;color:#d1dfd5;font-size:clamp(15px,1.5vw,26px);font-weight:700;overflow-wrap:anywhere}
+.dark{background:#ffffff18;border:1px solid #ffffff45;color:#fff;border-radius:10px;padding:10px 15px;font-weight:750}
+.stagebody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3vh,34px);margin:clamp(14px,2.4vh,30px) 0;overflow-wrap:anywhere}
+.stagebody h2{margin:0;color:var(--lime);font-size:clamp(26px,min(4.2vw,7vh),76px);line-height:1.15;letter-spacing:-.03em}
+.stagebody h3{margin:0;font-size:clamp(14px,1.4vw,24px);color:#d1dfd5}
+.marks{display:flex;flex-direction:column;gap:clamp(8px,1.5vh,16px)}
+.markbtn{display:flex;gap:.6em;align-items:center;width:100%;text-align:left;border:0;border-radius:14px;background:#fff;color:var(--ink);padding:clamp(10px,1.7vh,22px) clamp(14px,1.6vw,28px);font-size:clamp(18px,min(2.3vw,4vh),42px);line-height:1.25;font-weight:650}
+.markbtn span{min-width:0}
+.markbtn .tickbox{flex:none;width:1.15em;height:1.15em;border:.1em solid var(--green);border-radius:.25em;display:grid;place-items:center;color:transparent}
+.markbtn[aria-pressed=true]{background:var(--lime)}
+.markbtn[aria-pressed=true] .tickbox{background:var(--green);color:#fff}
+.markbtn .ic{width:.85em;height:.85em}
+.markbtn:focus-visible,.dark:focus-visible{outline-color:#fff}
+.stagefoot{color:#d1dfd5}
+.footnote{margin:10px 0 40px;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#203d2d;color:#fff;border-radius:9px;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:5}
+.toast.show{opacity:1}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.wrap{padding:0 15px}.titleline{align-items:start;flex-direction:column}.result .actions .btn{flex:1 1 40%}}
+@media(max-width:480px){.seg{grid-template-columns:1fr}.brand .long{display:none}.panel{padding:15px}}
+@media print{
+@page{margin:10mm}
+body{background:#fff}
+.wrap,.toast,dialog{display:none!important}
+#sheets{display:block}
+#sheets .sheet{break-after:page;break-inside:avoid;margin:auto}
+#sheets .sheet:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><a href="../../index.html">← 365 · EDUCATION INNOVATION</a> <span class="long">/ DAY 006</span></div>
+  <button class="btn" id="toggleLang" type="button">한국어</button>
+</header>
+<main>
+  <section class="intro">
+    <div class="kicker" data-t="kicker"></div>
+    <div class="titleline">
+      <div><h1 data-t="title">Objective and Success Criteria Cards</h1><p class="subtitle" data-t="subtitle"></p></div>
+      <div class="actions"><button class="btn danger" id="reset" type="button" data-t="reset"></button></div>
+    </div>
+  </section>
+  <div class="layout">
+    <div class="setup">
+      <section class="panel">
+        <h2 data-t="step1"></h2>
+        <p class="hint" data-t="tplHint"></p>
+        <div class="tpls" id="tpls" role="group" data-aria="step1"></div>
+      </section>
+      <section class="panel">
+        <h2 data-t="step2"></h2>
+        <p class="hint" data-t="goalHint"></p>
+        <label class="stack"><span data-t="lesson"></span><input class="field" id="lesson" maxlength="60" autocomplete="off"></label>
+        <div id="goals"></div>
+        <button class="btn" id="addGoal" type="button" data-t="addGoal"></button>
+      </section>
+      <section class="panel">
+        <h2 data-t="step3"></h2>
+        <p class="hint" id="layoutHint"></p>
+        <div class="seg" id="layouts" role="radiogroup" data-aria="step3"></div>
+        <div class="checks" style="margin:0"><label><input type="checkbox" id="self"><span data-t="self"></span></label></div>
+      </section>
+    </div>
+    <div class="result">
+      <section class="panel">
+        <div class="resulthead">
+          <h2 data-t="preview"></h2>
+          <div class="actions">
+            <button class="btn" id="show" type="button" data-t="show"></button>
+            <button class="btn" id="copy" type="button" data-t="copy"></button>
+            <button class="btn" id="csv" type="button" data-t="csv"></button>
+            <button class="btn primary" id="print" type="button" data-t="print"></button>
+          </div>
+        </div>
+        <p class="warn" id="fit" role="status" style="margin:0 0 12px" hidden></p>
+        <div class="viewport" id="viewport"></div>
+      </section>
+    </div>
+  </div>
+  <p class="footnote" data-t="privacy"></p>
+</main>
+</div>
+<div id="sheets" aria-hidden="true"></div>
+<dialog id="stage" aria-labelledby="stageGoal">
+  <div class="stage">
+    <div class="stagehead"><p id="stageLesson"></p><button class="dark" id="closeStage" type="button" data-t="close"></button></div>
+    <div class="stagebody">
+      <h3 data-t="goalLabel"></h3>
+      <h2 id="stageGoal" aria-live="polite"></h2>
+      <h3 id="stageCritLabel" data-t="critLabel"></h3>
+      <div class="marks" id="marks"></div>
+    </div>
+    <div class="stagefoot" id="stageNav"><button class="dark" id="prev" type="button" data-t="prev"></button><span id="stagePos"></span><button class="dark" id="next" type="button" data-t="next"></button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const LANG_KEY = 'edu365-lang', DATA_KEY = 'edu365-day006', MAX_GOALS = 3, MAX_CRITERIA = 5;
+const LAYOUTS = ['board', 'two', 'four'];
+
+const tr = {
+  en: {
+    kicker: 'LESSON DESIGN · DAY 006', title: 'Objective and Success Criteria Cards', docTitle: 'Objective and Success Criteria Cards · Day 006',
+    subtitle: 'Show students what they are learning and how they will know they can do it.', reset: 'Reset',
+    step1: '1. Pick an example', tplHint: 'These are starting points. Change them to fit your lesson.',
+    step2: '2. Write objectives and criteria', goalHint: 'Use up to three objectives. For each one, list what students can do or show when they get there.',
+    lesson: 'Lesson title (optional)', lessonPh: 'e.g., Designing a water filter',
+    goal: 'Objective {n}', goalPh: 'e.g., I can explain how a filter cleans water.', crits: 'Success criteria', crit: 'Objective {g}, criterion {n}', critPh: 'e.g., I name two materials and what each one removes.',
+    addGoal: '+ Add an objective', addCrit: '+ Add a criterion', up: 'Move objective {n} up', down: 'Move objective {n} down', del: 'Delete objective {n}', delCrit: 'Delete objective {g}, criterion {n}',
+    tip: '“{w}” is hard to see. Try something students do, such as explain, compare, or draw.',
+    step3: '3. Choose a card', board: 'Board', two: '2 per page', four: '4 per page',
+    boardHint: 'One large card for each objective, to put on the board.', miniHint: 'Every student card shows all objectives. Cut along the dashed lines.',
+    self: 'Add check boxes and a name line to student cards', preview: 'Preview', show: 'Show on screen', copy: 'Copy as text', csv: 'Download CSV', print: 'Print / Save as PDF',
+    goalLabel: 'What I am learning', critLabel: 'I have it when', name: 'Name',
+    fit: 'Some text doesn’t fit on the card. Shorten it, or choose a larger card.', noGoal: 'Write at least one objective first.',
+    close: 'Close', prev: '← Previous', next: 'Next →',
+    copied: 'Copied. Paste it into your lesson plan or class page.', copyFail: 'Copying was blocked. Download the CSV instead.', saved: 'CSV download started.',
+    csvLesson: 'Lesson', csvGoalNo: 'Objective no.', csvGoal: 'Objective', csvCritNo: 'Criterion no.', csvCrit: 'Success criterion', file: 'lesson-objectives',
+    privacy: 'Your cards are saved only in this browser on this device. Nothing is uploaded. Reset deletes them.',
+    askTpl: 'Replace your objectives with this example?', askReset: 'Delete your objectives and settings?', cleared: 'Everything was reset.'
+  },
+  ko: {
+    kicker: '수업 설계 · DAY 006', title: '수업 목표와 성공 기준 카드', docTitle: '수업 목표와 성공 기준 카드 · Day 006',
+    subtitle: '무엇을 배우는지, 어떻게 하면 해낸 것인지 학생에게 분명하게 보여 주세요.', reset: '초기화',
+    step1: '1. 예시 고르기', tplHint: '출발점으로 쓰는 예시입니다. 수업에 맞게 바꾸세요.',
+    step2: '2. 목표와 성공 기준 쓰기', goalHint: '목표는 3개까지 쓸 수 있습니다. 목표마다 학생이 해내거나 보여 줄 수 있는 행동을 적으세요.',
+    lesson: '수업 제목 (선택)', lessonPh: '예: 간이 정수기 설계하기',
+    goal: '목표 {n}', goalPh: '예: 정수기가 물을 거르는 원리를 설명할 수 있다.', crits: '성공 기준', crit: '목표 {g}의 성공 기준 {n}', critPh: '예: 재료 두 가지와 각 재료가 거르는 물질을 말한다.',
+    addGoal: '+ 목표 추가', addCrit: '+ 성공 기준 추가', up: '목표 {n} 위로 이동', down: '목표 {n} 아래로 이동', del: '목표 {n} 삭제', delCrit: '목표 {g}의 성공 기준 {n} 삭제',
+    tip: '‘{w}’만으로는 해냈는지 확인하기 어렵습니다. 설명한다, 비교한다, 그린다처럼 눈에 보이는 행동으로 써 보세요.',
+    step3: '3. 카드 고르기', board: '칠판용', two: '한 쪽에 2장', four: '한 쪽에 4장',
+    boardHint: '목표마다 큰 카드 한 장을 만듭니다. 칠판에 붙여 쓰세요.', miniHint: '학생 카드 한 장에 모든 목표가 들어갑니다. 점선을 따라 자르세요.',
+    self: '학생 카드에 확인란과 이름 칸 넣기', preview: '미리보기', show: '화면에 크게 띄우기', copy: '글로 복사', csv: 'CSV 다운로드', print: '인쇄 / PDF 저장',
+    goalLabel: '오늘의 목표', critLabel: '이렇게 하면 성공', name: '이름',
+    fit: '카드에 다 들어가지 않는 글이 있습니다. 글을 줄이거나 더 큰 카드를 고르세요.', noGoal: '목표를 하나 이상 입력하세요.',
+    close: '닫기', prev: '← 이전', next: '다음 →',
+    copied: '복사했습니다. 수업 계획이나 학급 게시판에 붙여넣으세요.', copyFail: '복사가 차단되었습니다. CSV로 저장해 주세요.', saved: 'CSV 다운로드를 시작했습니다.',
+    csvLesson: '수업', csvGoalNo: '목표 번호', csvGoal: '목표', csvCritNo: '기준 번호', csvCrit: '성공 기준', file: '수업목표_성공기준',
+    privacy: '카드는 이 기기의 브라우저에만 저장되며 외부로 전송되지 않습니다. 초기화하면 카드가 삭제됩니다.',
+    askTpl: '지금 목표를 이 예시로 바꿀까요?', askReset: '목표와 설정을 모두 삭제할까요?', cleared: '모두 초기화했습니다.'
+  }
+};
+
+// Each example: [name, short description, [objective, criteria...], ...]
+const sets = {
+  en: {
+    project: ['Project kickoff', 'Define a problem together',
+      ['I can define a problem worth solving.', 'I name who has the problem and when it happens.', 'I support it with at least two facts or observations.', 'I write it as one question that starts with “How might we”.'],
+      ['I can plan my part of the project.', 'I list my tasks in order.', 'I set a date for each task.']],
+    writing: ['Persuasive writing', 'Claim and evidence',
+      ['I can support a claim with evidence.', 'I state my claim in one sentence.', 'I give two pieces of evidence and name the source of each.', 'I explain how each piece of evidence supports my claim.'],
+      ['I can respond to a different view.', 'I describe the other view fairly.', 'I answer it with a reason.']],
+    lab: ['Science investigation', 'Variables and results',
+      ['I can design a fair test.', 'I name the one variable I will change.', 'I list at least two things I will keep the same.'],
+      ['I can draw a conclusion from data.', 'I show my results in a table or graph.', 'I use numbers from my data in my conclusion.', 'I suggest one way to improve the test.']],
+    math: ['Problem solving', 'Solve and explain',
+      ['I can solve a problem and explain my method.', 'I write down what is given and what I need to find.', 'I show each step of my work.', 'I check my answer in a second way.', 'I explain my method so that a partner can follow it.']],
+    coding: ['Coding', 'Build and test',
+      ['I can write a program that uses a condition.', 'I draw the flow before I write code.', 'My program gives the right result for three test inputs.', 'I explain what each branch does.'],
+      ['I can find and fix an error.', 'I point to the line that causes the error.', 'I describe what I changed and why.']],
+    talk: ['Discussion', 'Listen and respond',
+      ['I can build on other people’s ideas.', 'I speak at least twice and give a reason each time.', 'I restate a classmate’s idea before I respond.', 'I ask one question that moves the discussion forward.']],
+    present: ['Presentation', 'Speak to an audience',
+      ['I can present my main idea clearly.', 'I say my main idea in the first 30 seconds.', 'I use one example or picture to explain it.', 'I finish within the time limit.'],
+      ['I can answer questions from the audience.', 'I repeat the question in my own words.', 'I answer with a reason or an example.']],
+    blank: ['Blank', 'Write your own', ['', '']]
+  },
+  ko: {
+    project: ['프로젝트 시작', '해결할 문제 정하기',
+      ['해결할 가치가 있는 문제를 정의할 수 있다.', '누가 언제 겪는 문제인지 쓴다.', '사실이나 관찰 결과를 두 가지 이상 근거로 든다.', '‘어떻게 하면 ~할 수 있을까?’라는 질문 한 문장으로 쓴다.'],
+      ['프로젝트에서 내가 맡은 일을 계획할 수 있다.', '할 일을 순서대로 적는다.', '할 일마다 마칠 날짜를 정한다.']],
+    writing: ['주장하는 글쓰기', '주장과 근거',
+      ['근거를 들어 주장을 뒷받침할 수 있다.', '주장을 한 문장으로 쓴다.', '근거를 두 가지 들고 각각 출처를 밝힌다.', '근거가 주장을 어떻게 뒷받침하는지 설명한다.'],
+      ['나와 다른 의견에 답할 수 있다.', '상대의 의견을 왜곡하지 않고 소개한다.', '이유를 들어 답한다.']],
+    lab: ['과학 탐구', '변인과 결과',
+      ['변인을 통제하여 실험을 설계할 수 있다.', '바꿀 변인 한 가지를 정해 쓴다.', '같게 유지할 조건을 두 가지 이상 적는다.'],
+      ['자료를 바탕으로 결론을 내릴 수 있다.', '결과를 표나 그래프로 나타낸다.', '결론에 측정한 수치를 넣는다.', '실험을 개선할 방법을 한 가지 제안한다.']],
+    math: ['문제 해결', '풀고 설명하기',
+      ['문제를 풀고 풀이 방법을 설명할 수 있다.', '주어진 것과 구할 것을 나누어 적는다.', '풀이 과정을 단계마다 쓴다.', '다른 방법으로 답을 검산한다.', '짝이 따라 할 수 있게 풀이를 설명한다.']],
+    coding: ['코딩', '만들고 시험하기',
+      ['조건문을 사용하는 프로그램을 만들 수 있다.', '코드를 쓰기 전에 순서도를 그린다.', '시험 입력 세 가지에서 모두 바른 결과가 나온다.', '조건에 따라 무엇이 실행되는지 설명한다.'],
+      ['오류를 찾아 고칠 수 있다.', '오류가 생긴 줄을 짚는다.', '무엇을 왜 고쳤는지 말한다.']],
+    talk: ['토의·토론', '듣고 이어 말하기',
+      ['다른 사람의 생각에 내 생각을 이어 말할 수 있다.', '두 번 이상 발언하고, 그때마다 이유를 말한다.', '친구의 의견을 내 말로 정리한 뒤 답한다.', '토의를 이어 가는 질문을 한 가지 한다.']],
+    present: ['발표', '청중에게 말하기',
+      ['핵심 내용을 분명하게 발표할 수 있다.', '시작하고 30초 안에 핵심 내용을 말한다.', '예시나 그림 하나로 내용을 설명한다.', '정해진 시간 안에 마친다.'],
+      ['청중의 질문에 답할 수 있다.', '질문을 내 말로 다시 정리한다.', '이유나 예시를 들어 답한다.']],
+    blank: ['빈 양식', '직접 작성', ['', '']]
+  }
+};
+// Words that name something a teacher cannot see. Only used for a tip.
+const vague = {
+  en: /\b(understand|know|learn|appreciate|be aware of|be familiar with)\b/i,
+  ko: /이해(?:한다|하기|할 수 있다)|(?<![가-힣])(?:안다|알 수 있다|알고 있다|배운다|느낀다|깨닫는다)/
+};
+
+const tickIcon = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+const $ = s => document.querySelector(s);
+const t = (key, p = {}) => String(tr[lang][key]).replace(/\{(\w+)\}/g, (_, k) => p[k]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const example = id => sets[lang][id].slice(2).map(([text, ...criteria]) => ({text, criteria}));
+const fresh = () => ({set: 'project', edited: false, lesson: '', goals: example('project'), layout: 'board', self: true});
+
+let lang = 'en', state, stageAt = 0, marked = new Set();
+
+/* ---------- Saving on this device ---------- */
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DATA_KEY));
+    if (!d || !Array.isArray(d.goals) || !d.goals.length) return fresh();
+    const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
+    const set = Object.hasOwn(sets.en, d.set) ? d.set : 'blank', edited = !!d.edited;
+    return {
+      set, edited, lesson: text(d.lesson, 60),
+      // An example follows the page language until the teacher edits it.
+      goals: edited ? d.goals.slice(0, MAX_GOALS).map(g => ({text: text(g.text, 120), criteria: g.criteria.slice(0, MAX_CRITERIA).map(c => text(c, 120))})) : example(set),
+      layout: LAYOUTS.includes(d.layout) ? d.layout : 'board', self: d.self !== false
+    };
+  } catch (e) { return fresh(); }
+}
+function save() { try { localStorage.setItem(DATA_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ } }
+
+/* ---------- Content ---------- */
+const goals = () => state.goals.map(g => ({text: g.text.trim(), criteria: g.criteria.map(c => c.trim()).filter(Boolean)})).filter(g => g.text);
+const list = (g, box) => g.criteria.length ? `<ul>${g.criteria.map(c => `<li>${box ? '<i></i>' : tickIcon}<span>${esc(c)}</span></li>`).join('')}</ul>` : '';
+function pages() {
+  const lesson = state.lesson.trim(), top = lesson ? `<p class="lesson">${esc(lesson)}</p>` : '';
+  if (state.layout === 'board') return goals().map(g => `<div class="sheet board"><div class="card">${top}<div><p class="label">${esc(t('goalLabel'))}</p><h3>${esc(g.text)}</h3></div>${g.criteria.length ? `<div><p class="label">${esc(t('critLabel'))}</p>${list(g)}</div>` : ''}</div></div>`);
+  const card = `<div class="card">${top}<p class="label">${esc(t('goalLabel'))} · ${esc(t('critLabel'))}</p>${goals().map(g => `<div><h4>${esc(g.text)}</h4>${list(g, state.self)}</div>`).join('')}${state.self ? `<p class="who"><b>${esc(t('name'))}</b><span></span></p>` : ''}</div>`;
+  return goals().length ? [`<div class="sheet mini ${state.layout}">${card.repeat(state.layout === 'two' ? 2 : 4)}</div>`] : [];
+}
+function plainText() {
+  const out = state.lesson.trim() ? [state.lesson.trim(), ''] : [];
+  goals().forEach((g, i) => {
+    if (i) out.push('');
+    out.push(`${t('goal', {n: i + 1})}: ${g.text}`);
+    if (g.criteria.length) out.push(t('crits') + ':', ...g.criteria.map(c => '- ' + c));
+  });
+  return out.join('\n');
+}
+function csvText() {
+  // A leading apostrophe keeps spreadsheets from running text as a formula.
+  const cell = v => { let s = String(v); if (/^\s*[=+\-@]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const out = [['csvLesson', 'csvGoalNo', 'csvGoal', 'csvCritNo', 'csvCrit'].map(k => t(k))];
+  goals().forEach((g, i) => (g.criteria.length ? g.criteria : ['']).forEach((c, j) => out.push([state.lesson.trim(), i + 1, g.text, c ? j + 1 : '', c])));
+  return '\ufeff' + out.map(r => r.map(cell).join(',')).join('\r\n');
+}
+
+/* ---------- Page ---------- */
+function render() {
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  $('#toggleLang').textContent = lang === 'en' ? '한국어' : 'English';
+  $('#toggleLang').lang = lang === 'en' ? 'ko' : 'en';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.aria)));
+  $('#lesson').value = state.lesson; $('#lesson').placeholder = t('lessonPh');
+  $('#self').checked = state.self;
+  $('#layouts').innerHTML = LAYOUTS.map(x => `<label><input type="radio" name="layout" value="${x}"${state.layout === x ? ' checked' : ''}><span>${esc(t(x))}</span></label>`).join('');
+  renderSets(); renderGoals(); update();
+}
+function renderSets() {
+  $('#tpls').innerHTML = Object.entries(sets[lang]).map(([id, [name, about]]) => `<button type="button" class="tpl" data-set="${id}" aria-pressed="${state.set === id}">${esc(name)}<small>${esc(about)}</small></button>`).join('');
+}
+function tipFor(text) {
+  const hit = text.match(vague[lang]);
+  return hit ? t('tip', {w: hit[0]}) : '';
+}
+function renderGoals() {
+  const last = state.goals.length - 1;
+  $('#goals').innerHTML = state.goals.map((g, i) => {
+    const n = i + 1, label = (key, p) => esc(t(key, {n, ...p}));
+    return `<div class="q" data-g="${i}" role="group" aria-label="${label('goal')}"><div class="qhead"><b>${label('goal')}</b>
+<button type="button" class="icon" data-act="up" aria-label="${label('up')}" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon" data-act="down" aria-label="${label('down')}" ${i < last ? '' : 'disabled'}>↓</button><button type="button" class="icon del" data-act="del" aria-label="${label('del')}" ${last ? '' : 'disabled'}>×</button></div>
+<textarea id="g${i}" maxlength="120" aria-label="${label('goal')}" placeholder="${label('goalPh')}">${esc(g.text)}</textarea>
+<span class="sub">${label('crits')}</span>
+${g.criteria.map((c, j) => `<div class="crit"><span aria-hidden="true">✓</span><input class="field" id="g${i}c${j}" data-c="${j}" maxlength="120" autocomplete="off" aria-label="${label('crit', {g: n, n: j + 1})}" aria-describedby="g${i}t${j}" placeholder="${label('critPh')}" value="${esc(c)}"><button type="button" class="icon del" data-act="delCrit" data-c="${j}" aria-label="${label('delCrit', {g: n, n: j + 1})}">×</button><p class="tip" id="g${i}t${j}"${tipFor(c) ? '' : ' hidden'}>${esc(tipFor(c))}</p></div>`).join('')}
+<button type="button" class="btn small" data-act="addCrit" ${g.criteria.length >= MAX_CRITERIA ? 'disabled' : ''}>${label('addCrit')}</button></div>`;
+  }).join('');
+  $('#addGoal').disabled = state.goals.length >= MAX_GOALS;
+}
+function update() {
+  const any = goals().length > 0;
+  for (const id of ['#print', '#copy', '#csv', '#show']) $(id).disabled = !any;
+  $('#self').disabled = state.layout === 'board';
+  $('#layoutHint').textContent = t(state.layout === 'board' ? 'boardHint' : 'miniHint');
+  $('#viewport').innerHTML = pages().map(p => `<div class="scaler">${p}</div>`).join('');
+  const over = [...document.querySelectorAll('#viewport .card')].some(c => c.scrollHeight > c.clientHeight + 1);
+  $('#fit').hidden = any && !over;
+  $('#fit').textContent = !any ? t('noGoal') : over ? t('fit') : '';
+  scale(); save();
+}
+function scale() {
+  const room = $('#viewport').clientWidth - 28;
+  document.querySelectorAll('#viewport .scaler').forEach(box => {
+    const sheet = box.firstElementChild, k = Math.min(1, room / sheet.offsetWidth);
+    sheet.style.transform = `scale(${k})`;
+    box.style.width = sheet.offsetWidth * k + 'px';
+    box.style.height = sheet.offsetHeight * k + 'px';
+  });
+}
+function toast(text) {
+  const el = $('#toast');
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* try the older way */ }
+  const box = document.createElement('textarea');
+  box.value = text; box.style.cssText = 'position:fixed;top:0;opacity:0';
+  document.body.append(box); box.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { /* not supported */ }
+  box.remove(); $('#copy').focus();
+  return ok;
+}
+
+/* ---------- Classroom screen ---------- */
+function renderStage() {
+  const all = goals(), g = all[stageAt];
+  $('#stageLesson').textContent = state.lesson.trim();
+  $('#stageGoal').textContent = g.text;
+  $('#stageCritLabel').hidden = !g.criteria.length;
+  $('#marks').innerHTML = g.criteria.map((c, j) => `<button type="button" class="markbtn" data-m="${stageAt}-${j}" aria-pressed="${marked.has(stageAt + '-' + j)}"><span class="tickbox">${tickIcon}</span><span>${esc(c)}</span></button>`).join('');
+  $('#stageNav').hidden = all.length < 2;
+  $('#stagePos').textContent = `${stageAt + 1} / ${all.length}`;
+  $('#prev').disabled = !stageAt; $('#next').disabled = stageAt === all.length - 1;
+}
+function move(step) {
+  const to = stageAt + step;
+  if (to < 0 || to >= goals().length) return;
+  stageAt = to; renderStage(); $('#stage').scrollTop = 0;
+  // A disabled button loses focus, and the arrow keys with it.
+  if ($('#prev').disabled || $('#next').disabled) $('#closeStage').focus();
+}
+async function openStage() {
+  stageAt = 0; marked = new Set(); renderStage();
+  // Full screen first, so the dialog opens above it. Some phones do not support it.
+  try { await document.documentElement.requestFullscreen(); } catch (e) { /* show without full screen */ }
+  if (!$('#stage').open) $('#stage').showModal();
+  $('#closeStage').focus();
+}
+
+/* ---------- Events ---------- */
+$('#tpls').addEventListener('click', e => {
+  const b = e.target.closest('[data-set]');
+  if (!b) return;
+  if (state.edited && !confirm(t('askTpl'))) return;
+  state.set = b.dataset.set; state.edited = false; state.goals = example(state.set);
+  renderSets(); renderGoals(); update();
+  $(`[data-set=${state.set}]`).focus({preventScroll: true});
+});
+$('#goals').addEventListener('input', e => {
+  const i = e.target.closest('.q').dataset.g, j = e.target.dataset.c;
+  if (j === undefined) state.goals[i].text = e.target.value.replace(/\n/g, ' ');
+  else {
+    state.goals[i].criteria[j] = e.target.value;
+    const tip = $(`#g${i}t${j}`);
+    tip.textContent = tipFor(e.target.value); tip.hidden = !tip.textContent;
+  }
+  state.edited = true; update();
+});
+$('#goals').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const i = Number(b.closest('.q').dataset.g), act = b.dataset.act, list = state.goals[i].criteria;
+  let focus = '#g' + i;
+  if (act === 'addCrit') focus += 'c' + (list.push('') - 1);
+  else if (act === 'delCrit') {
+    list.splice(b.dataset.c, 1);
+    if (list.length) focus += 'c' + Math.min(b.dataset.c, list.length - 1);
+  } else if (act === 'del') { state.goals.splice(i, 1); focus = '#g' + Math.min(i, state.goals.length - 1); }
+  else {
+    const j = act === 'up' ? i - 1 : i + 1;
+    [state.goals[i], state.goals[j]] = [state.goals[j], state.goals[i]];
+    focus = '#g' + j;
+  }
+  state.edited = true; renderGoals(); update();
+  $(focus).focus({preventScroll: act !== 'addCrit'});
+});
+$('#addGoal').addEventListener('click', () => {
+  state.goals.push({text: '', criteria: ['']}); state.edited = true;
+  renderGoals(); update(); $('#g' + (state.goals.length - 1)).focus();
+});
+$('#lesson').addEventListener('input', e => { state.lesson = e.target.value; update(); });
+$('#layouts').addEventListener('change', e => { state.layout = e.target.value; update(); });
+$('#self').addEventListener('change', e => { state.self = e.target.checked; update(); });
+$('#reset').addEventListener('click', () => {
+  if ((state.edited || state.lesson) && !confirm(t('askReset'))) return;
+  state = fresh(); render(); toast(t('cleared'));
+});
+$('#copy').addEventListener('click', async () => toast(t(await copyText(plainText()) ? 'copied' : 'copyFail')));
+$('#csv').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csvText()], {type: 'text/csv;charset=utf-8'}));
+  a.download = `${t('file')}-${new Date().toLocaleDateString('sv')}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(t('saved'));
+});
+$('#print').addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', () => { $('#sheets').innerHTML = pages().join(''); });
+window.addEventListener('afterprint', () => { $('#sheets').innerHTML = ''; });
+window.addEventListener('resize', scale);
+$('#show').addEventListener('click', openStage);
+$('#closeStage').addEventListener('click', () => $('#stage').close());
+$('#prev').addEventListener('click', () => move(-1));
+$('#next').addEventListener('click', () => move(1));
+$('#marks').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]');
+  if (!b) return;
+  const on = !marked.has(b.dataset.m);
+  marked[on ? 'add' : 'delete'](b.dataset.m);
+  b.setAttribute('aria-pressed', on);
+});
+$('#stage').addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') move(1);
+  if (e.key === 'ArrowLeft') move(-1);
+});
+$('#stage').addEventListener('close', () => { if (document.fullscreenElement) document.exitFullscreen(); $('#show').focus(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#stage').open) $('#stage').close(); });
+$('#toggleLang').addEventListener('click', () => {
+  lang = lang === 'en' ? 'ko' : 'en';
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage unavailable */ }
+  if (!state.edited) state.goals = example(state.set);
+  render();
+});
+try { if (localStorage.getItem(LANG_KEY) === 'ko') lang = 'ko'; } catch (e) { /* storage unavailable */ }
+state = load();
+render();
+</script>
+</body>
+</html>
