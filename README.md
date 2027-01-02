@@ -4,6 +4,23 @@ A growing collection of free, practical tools for teaching, learning, and school
 
 Try the tools: <https://wonhyoek-kim.github.io/365-education-tools/>
 
+## Day 006: Objective and Success Criteria Cards
+
+Show students what they are learning and how they will know they can do it. The interface opens in English and can be switched to Korean.
+
+- Start from an example such as a project kickoff, persuasive writing, a science investigation, or coding, or write your own.
+- Write up to three objectives, with up to five success criteria for each.
+- Get a tip when a criterion uses a word that is hard to observe, such as "understand".
+- Print one large board card per objective, or two or four student cards per page with check boxes, or save them as PDF. The layout fits both US Letter and A4.
+- Show one objective at a time on the classroom screen and mark each criterion as the class meets it.
+- Copy the cards as text or download a CSV file.
+
+Open [`apps/day-006/index.html`](apps/day-006/index.html) directly in a browser.
+
+**Privacy.** The objectives and settings are saved in `localStorage` on this device. They are not uploaded, and Reset deletes them. Students write their names only on the printed cards.
+
+**Limits.** The examples are starting points, not curriculum standards. The tip only looks for a short list of words and does not judge the quality of an objective. Marks made on the classroom screen are not saved.
+
 ## Day 005: Assignment AI Use Guide
 
 Show students where AI is allowed in an assignment, one step at a time. The interface opens in English and can be switched to Korean.
@@ -91,8 +108,10 @@ The app saves the current rubric in browser `localStorage` on this device. Do no
 │   │   └── index.html         # Standalone exit ticket builder
 │   ├── day-004/
 │   │   └── index.html         # Standalone group role card maker
-│   └── day-005/
-│       └── index.html         # Standalone assignment AI use guide
+│   ├── day-005/
+│   │   └── index.html         # Standalone assignment AI use guide
+│   └── day-006/
+│       └── index.html         # Standalone objective and success criteria cards
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md
@@ -107,7 +126,7 @@ The app saves the current rubric in browser `localStorage` on this device. Do no
 
 ## Roadmap
 
-The planned topics for Days 006–032 are listed on the [project hub](index.html). Topics may change after classroom use and review.
+The planned topics for Days 007–032 are listed on the [project hub](index.html). Topics may change after classroom use and review.
 
 ## Author
 
